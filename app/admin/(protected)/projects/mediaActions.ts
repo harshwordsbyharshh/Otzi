@@ -15,12 +15,53 @@ import {
   verifyCloudinaryAsset,
   deleteCloudinaryAsset,
 } from "@/lib/media/cloudinary";
+import {
+  isValidUuid,
+  isSafeCoverPath,
+  sanitizeAltText,
+} from "@/lib/security/validation";
+import { detectMediaMimeFromBytes } from "@/lib/media/magicBytes";
+
+const SUPABASE_MEDIA_EXTENSIONS: Record<"image" | "video", readonly string[]> = {
+  image: [".jpg", ".jpeg", ".png", ".webp"],
+  video: [".mp4", ".webm"],
+};
+
+function hasMatchingMediaExtension(
+  storagePath: string,
+  mediaType: "image" | "video"
+): boolean {
+  const lastDot = storagePath.lastIndexOf(".");
+  if (lastDot === -1) return false;
+  const ext = storagePath.slice(lastDot).toLowerCase();
+  return SUPABASE_MEDIA_EXTENSIONS[mediaType].includes(ext);
+}
+
+function logMediaActionError(
+  context: string,
+  err: unknown,
+  safeMessage: string
+): { success: false; error: string } {
+  if (err instanceof Error && err.message.startsWith("UNAUTHORIZED:")) {
+    return { success: false, error: err.message };
+  }
+  const errObj = err as { code?: string; name?: string } | null | undefined;
+  console.error(`[${context}] Media operation failed:`, {
+    name: err instanceof Error ? err.name : errObj?.name || "Error",
+    code: errObj?.code || "unknown",
+  });
+  return { success: false, error: safeMessage };
+}
 
 export async function getProjectMediaAction(
   projectId: string
 ): Promise<{ success: boolean; media?: MediaRecord[]; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(projectId)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
 
     const { data, error } = await supabase
       .from("media")
@@ -29,7 +70,11 @@ export async function getProjectMediaAction(
       .order("sort_order", { ascending: true });
 
     if (error) {
-      return { success: false, error: "Failed to retrieve media records." };
+      return logMediaActionError(
+        "getProjectMediaAction",
+        error,
+        "Failed to retrieve media records."
+      );
     }
 
     const mediaList = (data as MediaRecord[]) || [];
@@ -53,8 +98,11 @@ export async function getProjectMediaAction(
 
     return { success: true, media: mediaWithSignedUrls };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to load project media.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "getProjectMediaAction",
+      err,
+      "Failed to load project media."
+    );
   }
 }
 
@@ -89,8 +137,8 @@ export async function prepareMediaUploadAction(input: {
     const { supabase } = await verifyAdminAuth();
     const { projectId, fileName, fileType, fileSize } = input;
 
-    if (!projectId) {
-      return { success: false, error: "Missing project ID specification." };
+    if (!projectId || !isValidUuid(projectId)) {
+      return { success: false, error: "Invalid or missing project ID specification." };
     }
 
     // 1. Validate file (MIME type, extension, size limits)
@@ -151,10 +199,11 @@ export async function prepareMediaUploadAction(input: {
       .createSignedUploadUrl(storagePath);
 
     if (uploadError || !uploadData) {
-      return {
-        success: false,
-        error: `Storage upload authorization rejected: ${uploadError?.message || "Unknown error"}`,
-      };
+      return logMediaActionError(
+        "prepareMediaUploadAction",
+        uploadError,
+        "Storage upload authorization was rejected."
+      );
     }
 
     return {
@@ -167,8 +216,11 @@ export async function prepareMediaUploadAction(input: {
       resolvedMime: validation.resolvedMime,
     };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to prepare storage upload.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "prepareMediaUploadAction",
+      err,
+      "Failed to prepare storage upload."
+    );
   }
 }
 
@@ -196,8 +248,21 @@ export async function completeMediaUploadAction(input: {
       isCover = false,
     } = input;
 
-    if (!projectId || !storagePath) {
-      return { success: false, error: "Missing required upload metadata." };
+    if (!projectId || !isValidUuid(projectId) || !storagePath) {
+      return { success: false, error: "Missing or invalid upload metadata." };
+    }
+
+    if (storageProvider !== "supabase" && storageProvider !== "cloudinary") {
+      return { success: false, error: "Unsupported storage provider." };
+    }
+
+    if (mediaType !== "image" && mediaType !== "video") {
+      return { success: false, error: "Unsupported media type." };
+    }
+
+    const altCheck = sanitizeAltText(altText);
+    if (!altCheck.valid) {
+      return { success: false, error: altCheck.error || "Invalid caption format." };
     }
 
     // Security Gate: Strict prefix containment to prevent cross-project spoofing and path traversal
@@ -206,6 +271,13 @@ export async function completeMediaUploadAction(input: {
       return {
         success: false,
         error: `Security violation: storagePath "${storagePath}" does not belong to project "${projectId}".`,
+      };
+    }
+
+    if (storagePath.includes("..") || storagePath.includes("\\")) {
+      return {
+        success: false,
+        error: "Security violation: unsafe path traversal characters in storagePath.",
       };
     }
 
@@ -245,7 +317,7 @@ export async function completeMediaUploadAction(input: {
       };
     }
 
-    // 3. Server-side verification for Cloudinary uploads
+    // 3. Server-side verification for Cloudinary or Supabase Storage uploads
     let verifiedBytes = fileSize || null;
     if (storageProvider === "cloudinary") {
       const verifyResult = await verifyCloudinaryAsset(
@@ -261,6 +333,35 @@ export async function completeMediaUploadAction(input: {
       }
       if (verifyResult.bytes) {
         verifiedBytes = verifyResult.bytes;
+      }
+    } else {
+      if (!hasMatchingMediaExtension(storagePath, mediaType)) {
+        return {
+          success: false,
+          error: "Uploaded file extension does not match declared media type.",
+        };
+      }
+      const lastSlash = storagePath.lastIndexOf("/");
+      const folder = storagePath.slice(0, lastSlash);
+      const objectName = storagePath.slice(lastSlash + 1);
+      const { data: listedObjects, error: listErr } = await supabase.storage
+        .from(STORAGE_BUCKET)
+        .list(folder, { search: objectName, limit: 10 });
+
+      if (listErr) {
+        return logMediaActionError(
+          "completeMediaUploadAction",
+          listErr,
+          "Unable to verify uploaded object in storage."
+        );
+      }
+
+      const foundObject = (listedObjects || []).find((entry) => entry.name === objectName);
+      if (!foundObject) {
+        return {
+          success: false,
+          error: "Uploaded object could not be verified in private storage.",
+        };
       }
     }
 
@@ -281,7 +382,7 @@ export async function completeMediaUploadAction(input: {
         storage_path: storagePath,
         storage_provider: storageProvider,
         file_size: verifiedBytes,
-        alt_text: altText.trim() || null,
+        alt_text: altCheck.altText,
         sort_order: sortOrder,
       })
       .select()
@@ -326,15 +427,16 @@ export async function completeMediaUploadAction(input: {
           await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
         }
       }
-      return {
-        success: false,
-        error: `Database metadata write failed: ${insertError?.message || "Unknown error"}`,
-      };
+      return logMediaActionError(
+        "completeMediaUploadAction",
+        insertError,
+        "Database metadata write failed."
+      );
     }
 
     // 5. Handle project cover update
     if (isCover || !project.cover_path) {
-      await supabase
+      const { error: coverUpdateErr } = await supabase
         .from("projects")
         .update({
           cover_path: storagePath,
@@ -342,6 +444,13 @@ export async function completeMediaUploadAction(input: {
           updated_at: new Date().toISOString(),
         })
         .eq("id", projectId);
+
+      if (coverUpdateErr) {
+        console.error("[completeMediaUploadAction] Failed to update project cover:", {
+          projectId,
+          code: (coverUpdateErr as { code?: string }).code || "unknown",
+        });
+      }
     }
 
     // 6. Generate signed URL for immediate client preview
@@ -367,8 +476,11 @@ export async function completeMediaUploadAction(input: {
 
     return { success: true, media: mediaWithSignedUrl };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to record uploaded media.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "completeMediaUploadAction",
+      err,
+      "Failed to record uploaded media."
+    );
   }
 }
 
@@ -376,20 +488,27 @@ export async function uploadProjectMediaAction(
   formData: FormData
 ): Promise<{ success: boolean; media?: MediaRecord; error?: string }> {
   let uploadedStoragePath: string | null = null;
+  let activeSupabase: Awaited<ReturnType<typeof verifyAdminAuth>>["supabase"] | null = null;
   try {
     const { supabase } = await verifyAdminAuth();
+    activeSupabase = supabase;
 
     const file = formData.get("file") as File | null;
     const projectId = formData.get("projectId") as string | null;
     const altText = (formData.get("altText") as string) || "";
     const isCover = formData.get("isCover") === "true";
 
-    if (!projectId) {
-      return { success: false, error: "Missing project ID specification." };
+    if (!projectId || !isValidUuid(projectId)) {
+      return { success: false, error: "Invalid or missing project ID specification." };
     }
 
     if (!file) {
       return { success: false, error: "No media file provided." };
+    }
+
+    const altCheck = sanitizeAltText(altText);
+    if (!altCheck.valid) {
+      return { success: false, error: altCheck.error || "Invalid caption format." };
     }
 
     // 1. Validate file (MIME type, extension, size limits)
@@ -399,11 +518,21 @@ export async function uploadProjectMediaAction(
       size: file.size,
     });
 
-    if (!validation.valid || !validation.mediaType) {
+    if (!validation.valid || !validation.mediaType || !validation.resolvedMime) {
       return { success: false, error: validation.error || "File validation failed." };
     }
 
-    // 2. Verify project exists
+    // 2. Verify binary magic bytes match declared MIME/extension before storing
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    const detectedMime = detectMediaMimeFromBytes(new Uint8Array(fileBuffer));
+    if (!detectedMime || detectedMime !== validation.resolvedMime) {
+      return {
+        success: false,
+        error: "Uploaded file contents do not match the declared media format.",
+      };
+    }
+
+    // 3. Verify project exists
     const { data: project, error: projError } = await supabase
       .from("projects")
       .select("id, slug, cover_path")
@@ -414,27 +543,27 @@ export async function uploadProjectMediaAction(
       return { success: false, error: "Target project does not exist in the archive." };
     }
 
-    // 3. Generate collision-safe storage path
+    // 4. Generate collision-safe storage path
     const storagePath = generateSafeStoragePath(projectId, file.name);
     uploadedStoragePath = storagePath;
 
-    // 4. Upload to Supabase Storage
-    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    // 5. Upload to Supabase Storage
     const { error: uploadError } = await supabase.storage
       .from(STORAGE_BUCKET)
       .upload(storagePath, fileBuffer, {
-        contentType: validation.resolvedMime || file.type,
+        contentType: validation.resolvedMime,
         upsert: false,
       });
 
     if (uploadError) {
-      return {
-        success: false,
-        error: `Storage upload rejected: ${uploadError.message}`,
-      };
+      return logMediaActionError(
+        "uploadProjectMediaAction",
+        uploadError,
+        "Storage upload was rejected."
+      );
     }
 
-    // 5. Calculate next sort order
+    // 6. Calculate next sort order
     const { count } = await supabase
       .from("media")
       .select("*", { count: "exact", head: true })
@@ -442,14 +571,14 @@ export async function uploadProjectMediaAction(
 
     const sortOrder = (count ?? 0) + 1;
 
-    // 6. Insert metadata into public.media
+    // 7. Insert metadata into public.media
     const { data: mediaRow, error: insertError } = await supabase
       .from("media")
       .insert({
         project_id: projectId,
         type: validation.mediaType,
         storage_path: storagePath,
-        alt_text: altText.trim() || null,
+        alt_text: altCheck.altText,
         sort_order: sortOrder,
       })
       .select()
@@ -458,16 +587,16 @@ export async function uploadProjectMediaAction(
     if (insertError || !mediaRow) {
       // Revert storage upload to prevent orphaned storage objects
       await supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
-      return {
-        success: false,
-        error: `Database metadata write failed: ${insertError?.message || "Unknown error"}`,
-      };
+      return logMediaActionError(
+        "uploadProjectMediaAction",
+        insertError,
+        "Database metadata write failed."
+      );
     }
 
-    // 7. Handle project cover update
-    // Update cover if explicitly requested OR if the project currently has no cover
+    // 8. Handle project cover update
     if (isCover || !project.cover_path) {
-      await supabase
+      const { error: coverUpdateErr } = await supabase
         .from("projects")
         .update({
           cover_path: storagePath,
@@ -475,9 +604,16 @@ export async function uploadProjectMediaAction(
           updated_at: new Date().toISOString(),
         })
         .eq("id", projectId);
+
+      if (coverUpdateErr) {
+        console.error("[uploadProjectMediaAction] Failed to update project cover:", {
+          projectId,
+          code: (coverUpdateErr as { code?: string }).code || "unknown",
+        });
+      }
     }
 
-    // 8. Generate signed URL for immediate client preview
+    // 9. Generate signed URL for immediate client preview
     const signedUrl = await createMediaSignedUrl(supabase, storagePath, 3600);
     const mediaWithSignedUrl: MediaRecord = {
       ...(mediaRow as MediaRecord),
@@ -494,17 +630,19 @@ export async function uploadProjectMediaAction(
 
     return { success: true, media: mediaWithSignedUrl };
   } catch (err: unknown) {
-    // If an error occurred after upload, attempt rollback
-    if (uploadedStoragePath) {
+    // If an error occurred after upload, attempt rollback using already-authenticated client
+    if (uploadedStoragePath && activeSupabase) {
       try {
-        const { supabase } = await verifyAdminAuth();
-        await supabase.storage.from(STORAGE_BUCKET).remove([uploadedStoragePath]);
+        await activeSupabase.storage.from(STORAGE_BUCKET).remove([uploadedStoragePath]);
       } catch {
         // Rollback attempt best-effort
       }
     }
-    const message = err instanceof Error ? err.message : "Unexpected server error during upload.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "uploadProjectMediaAction",
+      err,
+      "Unexpected server error during upload."
+    );
   }
 }
 
@@ -514,6 +652,10 @@ export async function deleteProjectMediaAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(mediaId) || !isValidUuid(projectId)) {
+      return { success: false, error: "Invalid media or project identifier." };
+    }
 
     // 1. Fetch media record to identify storage path
     const { data: media, error: mediaError } = await supabase
@@ -528,6 +670,18 @@ export async function deleteProjectMediaAction(
     }
 
     const typedMedia = media as MediaRecord;
+    const expectedPrefix = `projects/${projectId}/`;
+    if (
+      !typedMedia.storage_path ||
+      !typedMedia.storage_path.startsWith(expectedPrefix) ||
+      typedMedia.storage_path.includes("..") ||
+      typedMedia.storage_path.includes("\\")
+    ) {
+      return {
+        success: false,
+        error: "Security violation: media asset path is outside project namespace.",
+      };
+    }
 
     // 2. Fetch project to check if this media is the active cover
     const { data: project } = await supabase
@@ -542,10 +696,11 @@ export async function deleteProjectMediaAction(
     if (typedMedia.storage_provider === "cloudinary") {
       const delRes = await deleteCloudinaryAsset(typedMedia.storage_path, typedMedia.type);
       if (!delRes.success) {
-        return {
-          success: false,
-          error: `Failed to remove file from Cloudinary: ${delRes.error || "Unknown error"}`,
-        };
+        return logMediaActionError(
+          "deleteProjectMediaAction",
+          new Error(delRes.error || "Cloudinary deletion failed"),
+          "Failed to remove file from Cloudinary."
+        );
       }
     } else {
       const { error: storageError } = await supabase.storage
@@ -553,10 +708,11 @@ export async function deleteProjectMediaAction(
         .remove([typedMedia.storage_path]);
 
       if (storageError) {
-        return {
-          success: false,
-          error: `Failed to remove file from storage: ${storageError.message}`,
-        };
+        return logMediaActionError(
+          "deleteProjectMediaAction",
+          storageError,
+          "Failed to remove file from storage."
+        );
       }
     }
 
@@ -564,13 +720,15 @@ export async function deleteProjectMediaAction(
     const { error: deleteError } = await supabase
       .from("media")
       .delete()
-      .eq("id", mediaId);
+      .eq("id", mediaId)
+      .eq("project_id", projectId);
 
     if (deleteError) {
-      return {
-        success: false,
-        error: `Failed to delete media record: ${deleteError.message}`,
-      };
+      return logMediaActionError(
+        "deleteProjectMediaAction",
+        deleteError,
+        "Failed to delete media record."
+      );
     }
 
     // 5. If this media was the project cover, update cover_path and cover_storage_provider
@@ -587,7 +745,7 @@ export async function deleteProjectMediaAction(
       const nextCoverPath = nextItem ? nextItem.storage_path : null;
       const nextCoverProvider = nextItem ? nextItem.storage_provider || "supabase" : "supabase";
 
-      await supabase
+      const { error: coverClearErr } = await supabase
         .from("projects")
         .update({
           cover_path: nextCoverPath,
@@ -595,6 +753,13 @@ export async function deleteProjectMediaAction(
           updated_at: new Date().toISOString(),
         })
         .eq("id", projectId);
+
+      if (coverClearErr) {
+        console.error("[deleteProjectMediaAction] Failed to update project cover:", {
+          projectId,
+          code: (coverClearErr as { code?: string }).code || "unknown",
+        });
+      }
     }
 
     revalidatePath("/admin/projects");
@@ -607,8 +772,11 @@ export async function deleteProjectMediaAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to delete media item.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "deleteProjectMediaAction",
+      err,
+      "Failed to delete media item."
+    );
   }
 }
 
@@ -618,6 +786,18 @@ export async function setProjectCoverAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(projectId)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
+
+    if (
+      !storagePath ||
+      !isSafeCoverPath(storagePath) ||
+      !storagePath.startsWith(`projects/${projectId}/`)
+    ) {
+      return { success: false, error: "Invalid cover asset path." };
+    }
 
     // Verify storage path belongs to this project
     const { data: media } = await supabase
@@ -643,7 +823,11 @@ export async function setProjectCoverAction(
       .single();
 
     if (error) {
-      return { success: false, error: `Failed to set project cover: ${error.message}` };
+      return logMediaActionError(
+        "setProjectCoverAction",
+        error,
+        "Failed to set project cover."
+      );
     }
 
     revalidatePath("/admin/projects");
@@ -656,7 +840,10 @@ export async function setProjectCoverAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to update project cover.";
-    return { success: false, error: message };
+    return logMediaActionError(
+      "setProjectCoverAction",
+      err,
+      "Failed to update project cover."
+    );
   }
 }

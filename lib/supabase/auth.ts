@@ -1,7 +1,9 @@
-import { createClient } from "./server";
+import type { createClient as CreateClientFn } from "./server.ts";
 
-export async function verifyAdminAuth() {
-  const supabase = await createClient();
+export async function verifyAdminAuth(getClient?: typeof CreateClientFn) {
+  const resolveClient =
+    getClient ?? (await import("./server.ts")).createClient;
+  const supabase = await resolveClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -14,6 +14,7 @@ export function ContactForm() {
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
+  const [website, setWebsite] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -30,6 +31,7 @@ export function ContactForm() {
     setOrganization("");
     setEmail("");
     setDetails("");
+    setWebsite("");
     setErrorMessage(null);
   };
 
@@ -47,6 +49,7 @@ export function ContactForm() {
         email,
         disciplines: selectedDisciplines,
         details,
+        website,
       });
 
       if (!result.success) {
@@ -99,6 +102,20 @@ export function ContactForm() {
             <h2 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">
               PROJECT DETAILS
             </h2>
+          </div>
+
+          {/* Honeypot field: hidden from human visitors and assistive tech */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
           </div>
 
           {errorMessage && (

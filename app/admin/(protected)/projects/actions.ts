@@ -5,6 +5,152 @@ import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { STORAGE_BUCKET } from "@/lib/constants/media";
 import { ProjectInput, ProjectRecord } from "@/types/project";
 import { purgeProjectMediaStorage } from "@/lib/media/deletion";
+import {
+  isValidUuid,
+  isValidSlug,
+  isValidYear,
+  isAllowedAssetType,
+  isAllowedPlatform,
+  isAllowedAspectRatio,
+  isSafeCoverPath,
+} from "@/lib/security/validation";
+
+const MIGRATION_REQUIRED_ERROR =
+  "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.";
+
+function isMissingFeaturedColumnsError(
+  err: { message?: string; code?: string } | null | undefined
+): boolean {
+  if (!err) return false;
+  return (
+    err.code === "42703" ||
+    Boolean(err.message?.includes("is_featured")) ||
+    Boolean(err.message?.includes("42703"))
+  );
+}
+
+function logAndReturnError(
+  context: string,
+  err: unknown,
+  safeMessage: string
+): { success: false; error: string } {
+  if (err instanceof Error && err.message.startsWith("UNAUTHORIZED:")) {
+    return { success: false, error: err.message };
+  }
+  const errObj = err as { code?: string; name?: string } | null | undefined;
+  console.error(`[${context}] Operation failed:`, {
+    name: err instanceof Error ? err.name : errObj?.name || "Error",
+    code: errObj?.code || "unknown",
+  });
+  return { success: false, error: safeMessage };
+}
+
+function parseAndValidateProjectInput(input: ProjectInput):
+  | {
+      valid: true;
+      data: {
+        title: string;
+        slug: string;
+        client: string;
+        year: string;
+        discipline: string;
+        asset_type: string;
+        platform: string;
+        aspect_ratio: string;
+        description: string | null;
+        cover_path: string | null;
+        cover_storage_provider: "supabase" | "cloudinary";
+        published: boolean;
+      };
+    }
+  | { valid: false; error: string } {
+  const title = typeof input?.title === "string" ? input.title.trim() : "";
+  const slug = typeof input?.slug === "string" ? input.slug.trim().toLowerCase() : "";
+  const client = typeof input?.client === "string" ? input.client.trim() : "";
+  const year = typeof input?.year === "string" ? input.year.trim() : "";
+  const discipline = typeof input?.discipline === "string" ? input.discipline.trim() : "";
+  const asset_type = typeof input?.asset_type === "string" ? input.asset_type.trim() : "";
+  const platform = typeof input?.platform === "string" ? input.platform.trim() : "";
+  const aspect_ratio = typeof input?.aspect_ratio === "string" ? input.aspect_ratio.trim() : "";
+  const description =
+    typeof input?.description === "string" ? input.description.trim() || null : null;
+  const cover_path =
+    typeof input?.cover_path === "string" ? input.cover_path.trim() || null : null;
+  const published = Boolean(input?.published);
+
+  if (
+    !title ||
+    !slug ||
+    !client ||
+    !year ||
+    !discipline ||
+    !asset_type ||
+    !platform ||
+    !aspect_ratio
+  ) {
+    return { valid: false, error: "All core specification fields are required." };
+  }
+  if (title.length > 160) {
+    return { valid: false, error: "Project title must be 160 characters or less." };
+  }
+  if (!isValidSlug(slug)) {
+    return {
+      valid: false,
+      error: "Slug must be lowercase alphanumeric words separated by hyphens.",
+    };
+  }
+  if (client.length > 120) {
+    return { valid: false, error: "Client name must be 120 characters or less." };
+  }
+  if (!isValidYear(year)) {
+    return { valid: false, error: "Please enter a valid 4-digit year (e.g. 2026)." };
+  }
+  if (discipline.length > 120) {
+    return { valid: false, error: "Discipline must be 120 characters or less." };
+  }
+  if (!isAllowedAssetType(asset_type)) {
+    return { valid: false, error: "Unsupported project asset format selected." };
+  }
+  if (!isAllowedPlatform(platform)) {
+    return { valid: false, error: "Unsupported primary platform selected." };
+  }
+  if (!isAllowedAspectRatio(aspect_ratio)) {
+    return { valid: false, error: "Unsupported aspect ratio selected." };
+  }
+  if (description && description.length > 5000) {
+    return { valid: false, error: "Project description must be 5000 characters or less." };
+  }
+  if (!isSafeCoverPath(cover_path)) {
+    return { valid: false, error: "Invalid cover asset path." };
+  }
+
+  const rawProvider = input?.cover_storage_provider;
+  if (
+    rawProvider !== undefined &&
+    rawProvider !== "supabase" &&
+    rawProvider !== "cloudinary"
+  ) {
+    return { valid: false, error: "Unsupported storage provider." };
+  }
+
+  return {
+    valid: true,
+    data: {
+      title,
+      slug,
+      client,
+      year,
+      discipline,
+      asset_type,
+      platform,
+      aspect_ratio,
+      description,
+      cover_path,
+      cover_storage_provider: rawProvider || "supabase",
+      published,
+    },
+  };
+}
 
 export async function createProjectAction(
   input: ProjectInput
@@ -12,21 +158,24 @@ export async function createProjectAction(
   try {
     const { supabase, user } = await verifyAdminAuth();
 
-    const title = input.title.trim();
-    const slug = input.slug.trim().toLowerCase();
-    const client = input.client.trim();
-    const year = input.year.trim();
-    const discipline = input.discipline.trim();
-    const asset_type = input.asset_type.trim();
-    const platform = input.platform.trim();
-    const aspect_ratio = input.aspect_ratio.trim();
-    const description = input.description?.trim() || null;
-    const cover_path = input.cover_path?.trim() || null;
-    const published = Boolean(input.published);
-
-    if (!title || !slug || !client || !year || !discipline || !asset_type || !platform || !aspect_ratio) {
-      return { success: false, error: "All core specification fields are required." };
+    const parsed = parseAndValidateProjectInput(input);
+    if (!parsed.valid) {
+      return { success: false, error: parsed.error };
     }
+    const {
+      title,
+      slug,
+      client,
+      year,
+      discipline,
+      asset_type,
+      platform,
+      aspect_ratio,
+      description,
+      cover_path,
+      cover_storage_provider,
+      published,
+    } = parsed.data;
 
     // Check slug uniqueness
     const { data: existing } = await supabase
@@ -52,7 +201,7 @@ export async function createProjectAction(
         aspect_ratio,
         description,
         cover_path,
-        cover_storage_provider: input.cover_storage_provider || "supabase",
+        cover_storage_provider,
         published,
         created_by: user.id,
       })
@@ -60,7 +209,11 @@ export async function createProjectAction(
       .single();
 
     if (error || !data) {
-      return { success: false, error: error?.message || "Failed to create project in database." };
+      return logAndReturnError(
+        "createProjectAction",
+        error,
+        "Failed to create project in database."
+      );
     }
 
     revalidatePath("/admin/projects");
@@ -70,8 +223,7 @@ export async function createProjectAction(
 
     return { success: true, project: data as ProjectRecord };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("createProjectAction", err, "Unexpected server error.");
   }
 }
 
@@ -82,21 +234,27 @@ export async function updateProjectAction(
   try {
     const { supabase } = await verifyAdminAuth();
 
-    const title = input.title.trim();
-    const slug = input.slug.trim().toLowerCase();
-    const client = input.client.trim();
-    const year = input.year.trim();
-    const discipline = input.discipline.trim();
-    const asset_type = input.asset_type.trim();
-    const platform = input.platform.trim();
-    const aspect_ratio = input.aspect_ratio.trim();
-    const description = input.description?.trim() || null;
-    const cover_path = input.cover_path?.trim() || null;
-    const published = Boolean(input.published);
-
-    if (!title || !slug || !client || !year || !discipline || !asset_type || !platform || !aspect_ratio) {
-      return { success: false, error: "All core specification fields are required." };
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Invalid project identifier." };
     }
+
+    const parsed = parseAndValidateProjectInput(input);
+    if (!parsed.valid) {
+      return { success: false, error: parsed.error };
+    }
+    const {
+      title,
+      slug,
+      client,
+      year,
+      discipline,
+      asset_type,
+      platform,
+      aspect_ratio,
+      description,
+      cover_path,
+      published,
+    } = parsed.data;
 
     // Check slug uniqueness excluding self
     const { data: existing } = await supabase
@@ -160,7 +318,11 @@ export async function updateProjectAction(
       .single();
 
     if (error || !data) {
-      return { success: false, error: error?.message || "Failed to update project in database." };
+      return logAndReturnError(
+        "updateProjectAction",
+        error,
+        "Failed to update project in database."
+      );
     }
 
     if (shouldUnpin) {
@@ -175,8 +337,7 @@ export async function updateProjectAction(
 
     return { success: true, project: data as ProjectRecord };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("updateProjectAction", err, "Unexpected server error.");
   }
 }
 
@@ -186,6 +347,10 @@ export async function togglePublishAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
 
     let wasFeatured = false;
     let projectSlug: string | undefined = undefined;
@@ -226,7 +391,11 @@ export async function togglePublishAction(
       .eq("id", id);
 
     if (error) {
-      return { success: false, error: error.message };
+      return logAndReturnError(
+        "togglePublishAction",
+        error,
+        "Failed to update project publication status."
+      );
     }
 
     if (!published && wasFeatured) {
@@ -243,8 +412,7 @@ export async function togglePublishAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("togglePublishAction", err, "Unexpected server error.");
   }
 }
 
@@ -253,6 +421,10 @@ export async function deleteProjectAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
 
     let wasFeatured = false;
     let projectSlug: string | undefined = undefined;
@@ -301,10 +473,14 @@ export async function deleteProjectAction(
         .eq("project_id", id);
 
       if (mediaDeleteError) {
-        console.error("[deleteProjectAction] Failed to delete media rows:", mediaDeleteError);
+        console.error("[deleteProjectAction] Failed to delete media rows:", {
+          projectId: id,
+          code: (mediaDeleteError as { code?: string }).code || "unknown",
+        });
         return {
           success: false,
-          error: `Project deletion partially failed: Remote media assets were purged, but database media records could not be deleted (${mediaDeleteError.message}). Project record was preserved.`,
+          error:
+            "Project deletion partially failed: Remote media assets were purged, but database media records could not be deleted. Project record was preserved.",
         };
       }
     }
@@ -316,10 +492,14 @@ export async function deleteProjectAction(
       .eq("id", id);
 
     if (projectDeleteError) {
-      console.error("[deleteProjectAction] Failed to delete project row:", projectDeleteError);
+      console.error("[deleteProjectAction] Failed to delete project row:", {
+        projectId: id,
+        code: (projectDeleteError as { code?: string }).code || "unknown",
+      });
       return {
         success: false,
-        error: `Project deletion partially failed: Media assets and media database records were purged, but the project record could not be deleted (${projectDeleteError.message}).`,
+        error:
+          "Project deletion partially failed: Media assets and media database records were purged, but the project record could not be deleted.",
       };
     }
 
@@ -337,8 +517,7 @@ export async function deleteProjectAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("deleteProjectAction", err, "Unexpected server error.");
   }
 }
 
@@ -366,10 +545,16 @@ async function recompactFeaturedReelsHelper(supabase: any) {
     );
 
     for (const inv of invalid) {
-      await supabase
+      const { error: invErr } = await supabase
         .from("projects")
         .update({ is_featured: false, featured_order: null, updated_at: new Date().toISOString() })
         .eq("id", inv.id);
+      if (invErr) {
+        console.error("[recompactFeaturedReelsHelper] Failed to unpin invalid project:", {
+          projectId: inv.id,
+          code: invErr.code || "unknown",
+        });
+      }
     }
 
     // Cap at 5
@@ -377,10 +562,16 @@ async function recompactFeaturedReelsHelper(supabase: any) {
     const overflow = valid.slice(5);
 
     for (const ov of overflow) {
-      await supabase
+      const { error: ovErr } = await supabase
         .from("projects")
         .update({ is_featured: false, featured_order: null, updated_at: new Date().toISOString() })
         .eq("id", ov.id);
+      if (ovErr) {
+        console.error("[recompactFeaturedReelsHelper] Failed to unpin overflow project:", {
+          projectId: ov.id,
+          code: ovErr.code || "unknown",
+        });
+      }
     }
 
     const orderedIds = keep.map((p) => p.id);
@@ -392,13 +583,19 @@ async function recompactFeaturedReelsHelper(supabase: any) {
 
     if (rpcErr) {
       // Safe two-step fallback
-      await supabase
+      const { error: clearErr } = await supabase
         .from("projects")
         .update({ is_featured: false, featured_order: null })
         .eq("is_featured", true);
+      if (clearErr) {
+        console.error("[recompactFeaturedReelsHelper] Fallback clear failed:", {
+          code: clearErr.code || "unknown",
+        });
+        return;
+      }
 
       for (let i = 0; i < orderedIds.length; i++) {
-        await supabase
+        const { error: assignErr } = await supabase
           .from("projects")
           .update({
             is_featured: true,
@@ -406,10 +603,18 @@ async function recompactFeaturedReelsHelper(supabase: any) {
             updated_at: new Date().toISOString(),
           })
           .eq("id", orderedIds[i]);
+        if (assignErr) {
+          console.error("[recompactFeaturedReelsHelper] Fallback assign failed:", {
+            projectId: orderedIds[i],
+            code: assignErr.code || "unknown",
+          });
+        }
       }
     }
-  } catch {
-    // Graceful error capture during recompact
+  } catch (err) {
+    console.error("[recompactFeaturedReelsHelper] Unexpected error:", {
+      name: err instanceof Error ? err.name : "Error",
+    });
   }
 }
 
@@ -418,6 +623,10 @@ export async function pinFeaturedReelAction(
 ): Promise<{ success: boolean; featured_order?: number; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
 
     // 1. Attempt atomic database RPC first (advisory-locked & concurrency-safe)
     const { data: rpcOrder, error: rpcErr } = await supabase.rpc("pin_featured_reel", {
@@ -431,9 +640,9 @@ export async function pinFeaturedReelAction(
       return { success: true, featured_order: rpcOrder };
     }
 
-    // If RPC failed due to validation or permission error (other than function missing), surface it
+    // If RPC failed due to validation or permission error (other than function missing), surface safe error
     if (rpcErr && !rpcErr.message.includes("function") && !rpcErr.message.includes("does not exist")) {
-      return { success: false, error: rpcErr.message };
+      return logAndReturnError("pinFeaturedReelAction", rpcErr, "Failed to pin featured reel.");
     }
 
     // 2. Safe Fallback: Verify existence and eligibility using core project columns
@@ -444,7 +653,11 @@ export async function pinFeaturedReelAction(
       .maybeSingle();
 
     if (pError) {
-      return { success: false, error: pError.message || "Failed to query project from database." };
+      return logAndReturnError(
+        "pinFeaturedReelAction",
+        pError,
+        "Failed to query project from database."
+      );
     }
 
     if (!project) {
@@ -473,14 +686,14 @@ export async function pinFeaturedReelAction(
       .order("featured_order", { ascending: true });
 
     if (fError) {
-      if (fError.message.includes("is_featured") || fError.message.includes("42703") || (fError as { code?: string }).code === "42703") {
-        return {
-          success: false,
-          error:
-            "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-        };
+      if (isMissingFeaturedColumnsError(fError)) {
+        return { success: false, error: MIGRATION_REQUIRED_ERROR };
       }
-      return { success: false, error: fError.message };
+      return logAndReturnError(
+        "pinFeaturedReelAction",
+        fError,
+        "Failed to inspect current featured reels."
+      );
     }
 
     const featuredList = currentFeatured || [];
@@ -504,14 +717,14 @@ export async function pinFeaturedReelAction(
       .eq("id", id);
 
     if (updateError) {
-      if (updateError.message.includes("is_featured") || updateError.message.includes("42703") || (updateError as { code?: string }).code === "42703") {
-        return {
-          success: false,
-          error:
-            "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-        };
+      if (isMissingFeaturedColumnsError(updateError)) {
+        return { success: false, error: MIGRATION_REQUIRED_ERROR };
       }
-      return { success: false, error: updateError.message };
+      return logAndReturnError(
+        "pinFeaturedReelAction",
+        updateError,
+        "Failed to pin featured reel."
+      );
     }
 
     revalidatePath("/admin/projects");
@@ -520,8 +733,7 @@ export async function pinFeaturedReelAction(
 
     return { success: true, featured_order: nextOrder };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("pinFeaturedReelAction", err, "Unexpected server error.");
   }
 }
 
@@ -530,6 +742,10 @@ export async function unpinFeaturedReelAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const { supabase } = await verifyAdminAuth();
+
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Invalid project identifier." };
+    }
 
     // 1. Attempt atomic database RPC first
     const { error: rpcErr } = await supabase.rpc("unpin_featured_reel", {
@@ -543,9 +759,9 @@ export async function unpinFeaturedReelAction(
       return { success: true };
     }
 
-    // If RPC failed due to validation or permission error, surface it
+    // If RPC failed due to validation or permission error, surface safe error
     if (!rpcErr.message.includes("function") && !rpcErr.message.includes("does not exist")) {
-      return { success: false, error: rpcErr.message };
+      return logAndReturnError("unpinFeaturedReelAction", rpcErr, "Failed to unpin featured reel.");
     }
 
     // 2. Fallback: Unpin target project
@@ -559,14 +775,10 @@ export async function unpinFeaturedReelAction(
       .eq("id", id);
 
     if (unpinError) {
-      if (unpinError.message.includes("is_featured") || unpinError.message.includes("42703") || (unpinError as { code?: string }).code === "42703") {
-        return {
-          success: false,
-          error:
-            "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-        };
+      if (isMissingFeaturedColumnsError(unpinError)) {
+        return { success: false, error: MIGRATION_REQUIRED_ERROR };
       }
-      return { success: false, error: unpinError.message };
+      return logAndReturnError("unpinFeaturedReelAction", unpinError, "Failed to unpin featured reel.");
     }
 
     // 3. Recompact remaining featured reels
@@ -578,8 +790,7 @@ export async function unpinFeaturedReelAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("unpinFeaturedReelAction", err, "Unexpected server error.");
   }
 }
 
@@ -597,6 +808,10 @@ export async function reorderFeaturedReelsAction(
       return { success: false, error: "Maximum of 5 featured reels allowed." };
     }
 
+    if (orderedIds.some((pid) => !isValidUuid(pid))) {
+      return { success: false, error: "Invalid project identifier in ordering list." };
+    }
+
     // Verify uniqueness
     const uniqueIds = Array.from(new Set(orderedIds));
     if (uniqueIds.length !== orderedIds.length) {
@@ -610,12 +825,15 @@ export async function reorderFeaturedReelsAction(
         .update({ is_featured: false, featured_order: null, updated_at: new Date().toISOString() })
         .eq("is_featured", true);
 
-      if (clearErr && (clearErr.message.includes("is_featured") || (clearErr as { code?: string }).code === "42703")) {
-        return {
-          success: false,
-          error:
-            "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-        };
+      if (clearErr) {
+        if (isMissingFeaturedColumnsError(clearErr)) {
+          return { success: false, error: MIGRATION_REQUIRED_ERROR };
+        }
+        return logAndReturnError(
+          "reorderFeaturedReelsAction",
+          clearErr,
+          "Failed to clear featured reels."
+        );
       }
 
       revalidatePath("/admin/projects");
@@ -631,7 +849,11 @@ export async function reorderFeaturedReelsAction(
       .in("id", orderedIds);
 
     if (pErr) {
-      return { success: false, error: pErr.message || "Failed to query projects from database." };
+      return logAndReturnError(
+        "reorderFeaturedReelsAction",
+        pErr,
+        "Failed to query projects from database."
+      );
     }
 
     if (!projectsToOrder || projectsToOrder.length !== orderedIds.length) {
@@ -661,12 +883,15 @@ export async function reorderFeaturedReelsAction(
         .update({ is_featured: false, featured_order: null })
         .eq("is_featured", true);
 
-      if (unpinAllErr && (unpinAllErr.message.includes("is_featured") || (unpinAllErr as { code?: string }).code === "42703")) {
-        return {
-          success: false,
-          error:
-            "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-        };
+      if (unpinAllErr) {
+        if (isMissingFeaturedColumnsError(unpinAllErr)) {
+          return { success: false, error: MIGRATION_REQUIRED_ERROR };
+        }
+        return logAndReturnError(
+          "reorderFeaturedReelsAction",
+          unpinAllErr,
+          "Failed to reset featured reel order."
+        );
       }
 
       // Pass 2: assign new 1..N order
@@ -681,14 +906,14 @@ export async function reorderFeaturedReelsAction(
           .eq("id", orderedIds[i]);
 
         if (assignErr) {
-          if (assignErr.message.includes("is_featured") || (assignErr as { code?: string }).code === "42703") {
-            return {
-              success: false,
-              error:
-                "Database migration required: The 'is_featured' and 'featured_order' columns have not been added to your Supabase database yet. Please run the SQL migration (20261018220000_featured_reels.sql) in your Supabase SQL editor.",
-            };
+          if (isMissingFeaturedColumnsError(assignErr)) {
+            return { success: false, error: MIGRATION_REQUIRED_ERROR };
           }
-          return { success: false, error: assignErr.message };
+          return logAndReturnError(
+            "reorderFeaturedReelsAction",
+            assignErr,
+            "Failed to assign featured reel order."
+          );
         }
       }
     }
@@ -699,8 +924,7 @@ export async function reorderFeaturedReelsAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
-    return { success: false, error: message };
+    return logAndReturnError("reorderFeaturedReelsAction", err, "Unexpected server error.");
   }
 }
 

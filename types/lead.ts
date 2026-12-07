@@ -28,6 +28,7 @@ export interface LeadInput {
   email: string;
   disciplines: string[];
   details: string;
+  website?: string;
 }
 
 export type LeadFilterStatus = "all" | LeadStatus;

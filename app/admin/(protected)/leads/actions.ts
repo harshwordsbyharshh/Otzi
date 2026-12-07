@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/supabase/auth";
+import { isValidUuid } from "@/lib/security/validation";
 import { LeadStatus } from "@/types/lead";
 
 const VALID_STATUSES: LeadStatus[] = ["new", "contacted", "archived"];
@@ -13,8 +14,8 @@ export async function updateLeadStatusAction(
   try {
     const { supabase } = await verifyAdminAuth();
 
-    if (!id || !status || !VALID_STATUSES.includes(status)) {
-      return { success: false, error: "Invalid status or missing lead ID." };
+    if (!isValidUuid(id) || !status || !VALID_STATUSES.includes(status)) {
+      return { success: false, error: "Invalid status or lead identifier." };
     }
 
     const { error } = await supabase
@@ -23,7 +24,11 @@ export async function updateLeadStatusAction(
       .eq("id", id);
 
     if (error) {
-      return { success: false, error: error.message };
+      console.error("[updateLeadStatusAction] Failed to update lead:", {
+        leadId: id,
+        code: (error as { code?: string }).code || "unknown",
+      });
+      return { success: false, error: "Unable to update lead status." };
     }
 
     revalidatePath("/admin/leads");
@@ -31,7 +36,10 @@ export async function updateLeadStatusAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
+    const message =
+      err instanceof Error && err.message.startsWith("UNAUTHORIZED:")
+        ? err.message
+        : "Unable to update lead status.";
     return { success: false, error: message };
   }
 }
@@ -42,8 +50,8 @@ export async function deleteLeadAction(
   try {
     const { supabase } = await verifyAdminAuth();
 
-    if (!id) {
-      return { success: false, error: "Lead ID is required." };
+    if (!isValidUuid(id)) {
+      return { success: false, error: "Valid lead identifier is required." };
     }
 
     const { error } = await supabase
@@ -52,7 +60,11 @@ export async function deleteLeadAction(
       .eq("id", id);
 
     if (error) {
-      return { success: false, error: error.message };
+      console.error("[deleteLeadAction] Failed to delete lead:", {
+        leadId: id,
+        code: (error as { code?: string }).code || "unknown",
+      });
+      return { success: false, error: "Unable to delete lead record." };
     }
 
     revalidatePath("/admin/leads");
@@ -60,7 +72,10 @@ export async function deleteLeadAction(
 
     return { success: true };
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
+    const message =
+      err instanceof Error && err.message.startsWith("UNAUTHORIZED:")
+        ? err.message
+        : "Unable to delete lead record.";
     return { success: false, error: message };
   }
 }
