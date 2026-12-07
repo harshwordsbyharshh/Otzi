@@ -8,12 +8,14 @@ import { isPlayableVideoAsset } from "@/lib/media/mediaType";
 interface ProjectCardProps {
   project: SelectedProject;
   basePath?: "work";
+  priority?: boolean;
   className?: string;
 }
 
 export function ProjectCard({
   project,
   basePath = "work",
+  priority = false,
   className = "",
 }: ProjectCardProps) {
   if (!project) return null;
@@ -38,6 +40,7 @@ export function ProjectCard({
             thumbnailUrl={project.thumbnailUrl}
             mediaUrl={project.mediaUrl}
             title={project.title}
+            priority={priority}
           />
         </div>
       ) : (
@@ -50,6 +53,7 @@ export function ProjectCard({
             thumbnailUrl={project.thumbnailUrl}
             mediaUrl={project.mediaUrl}
             title={project.title}
+            priority={priority}
           />
         </Link>
       )}

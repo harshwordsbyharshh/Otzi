@@ -1,6 +1,13 @@
-import { createServiceRoleClient, createPublicClient } from "./server.ts";
-import { SelectedProject, AssetType, AspectRatio, PlatformType, ProjectMediaItem } from "@/types/homepage";
-import { ProjectRecord, MediaRecord } from "@/types/project";
+import { cache } from "react";
+import type { createServiceRoleClient, createPublicClient } from "./server.ts";
+import type {
+  SelectedProject,
+  AssetType,
+  AspectRatio,
+  PlatformType,
+  ProjectMediaItem,
+} from "../../types/homepage.ts";
+import type { ProjectRecord, MediaRecord } from "../../types/project.ts";
 import { createMediaSignedUrl } from "./media.ts";
 import { STORAGE_BUCKET } from "../constants/media.ts";
 import {
@@ -10,6 +17,88 @@ import {
 import { compareProjectsForDisplay } from "../media/projectOrdering.ts";
 
 export { inferCoverMediaType, resolveProjectCover, compareProjectsForDisplay };
+
+export interface ProjectNavEntry {
+  slug: string;
+  title: string;
+}
+
+export interface ProjectSitemapEntry {
+  slug: string;
+  lastModified: Date;
+}
+
+export interface ProjectQueryDeps {
+  createPublicClient?: typeof createPublicClient;
+  createServiceRoleClient?: typeof createServiceRoleClient;
+}
+
+async function resolvePublicClient(deps?: ProjectQueryDeps) {
+  if (deps?.createPublicClient) {
+    return deps.createPublicClient();
+  }
+  const { createPublicClient: defaultPublic } = await import("./server.ts");
+  return defaultPublic();
+}
+
+async function resolveClients(deps?: ProjectQueryDeps) {
+  if (deps?.createPublicClient) {
+    return {
+      supabase: deps.createPublicClient(),
+      serviceClient: deps.createServiceRoleClient ? deps.createServiceRoleClient() : null,
+    };
+  }
+  const { createPublicClient: defaultPublic, createServiceRoleClient: defaultService } =
+    await import("./server.ts");
+  return {
+    supabase: defaultPublic(),
+    serviceClient: defaultService(),
+  };
+}
+
+function deduplicateAndSortProjects<
+  T extends {
+    id: string;
+    slug: string;
+    asset_type?: string | null;
+    is_featured?: boolean | null;
+    featured_order?: number | null;
+    created_at?: string;
+  }
+>(rows: T[]): T[] {
+  const seenIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const distinct: T[] = [];
+
+  for (const row of rows) {
+    if (seenIds.has(row.id) || seenSlugs.has(row.slug)) {
+      continue;
+    }
+    seenIds.add(row.id);
+    seenSlugs.add(row.slug);
+    distinct.push(row);
+  }
+
+  distinct.sort((a, b) =>
+    compareProjectsForDisplay(
+      {
+        id: a.id,
+        asset_type: a.asset_type || "REEL",
+        is_featured: a.is_featured ?? false,
+        featured_order: a.featured_order ?? null,
+        created_at: a.created_at || "",
+      },
+      {
+        id: b.id,
+        asset_type: b.asset_type || "REEL",
+        is_featured: b.is_featured ?? false,
+        featured_order: b.featured_order ?? null,
+        created_at: b.created_at || "",
+      }
+    )
+  );
+  return distinct;
+}
 
 function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
   const isDirectUrl =
@@ -38,14 +127,15 @@ function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
   };
 }
 
-export async function getPublishedProjects(): Promise<SelectedProject[]> {
+export async function fetchPublishedProjects(
+  deps?: ProjectQueryDeps
+): Promise<SelectedProject[]> {
   try {
-    const supabase = createPublicClient();
+    const { supabase, serviceClient } = await resolveClients(deps);
     if (!supabase) {
       return [];
     }
 
-    const serviceClient = createServiceRoleClient();
     const storageClient = serviceClient || supabase;
 
     const { data, error } = await supabase
@@ -64,27 +154,12 @@ export async function getPublishedProjects(): Promise<SelectedProject[]> {
     }
 
     const validProjects = (data as ProjectRecord[]) || [];
-
     if (validProjects.length === 0) {
       return [];
     }
 
-    // Defensive deduplication by project id and slug to guarantee unique cards
-    const seenIds = new Set<string>();
-    const seenSlugs = new Set<string>();
-    const distinctProjects: ProjectRecord[] = [];
-
-    for (const p of validProjects) {
-      if (seenIds.has(p.id) || seenSlugs.has(p.slug)) {
-        continue;
-      }
-      seenIds.add(p.id);
-      seenSlugs.add(p.slug);
-      distinctProjects.push(p);
-    }
-
     // Sort projects strictly: Featured reels (1..5) -> Remaining reels (newest) -> Static posts (newest)
-    distinctProjects.sort(compareProjectsForDisplay);
+    const distinctProjects = deduplicateAndSortProjects(validProjects);
 
     const dbMapped: (SelectedProject | null)[] = await Promise.all(
       distinctProjects.map(async (p) => {
@@ -169,16 +244,16 @@ export async function getPublishedProjects(): Promise<SelectedProject[]> {
   }
 }
 
-export async function getPublishedProjectBySlug(
-  slug: string
+export async function fetchPublishedProjectBySlug(
+  slug: string,
+  deps?: ProjectQueryDeps
 ): Promise<SelectedProject | undefined> {
   try {
-    const supabase = createPublicClient();
+    const { supabase, serviceClient } = await resolveClients(deps);
     if (!supabase) {
       return undefined;
     }
 
-    const serviceClient = createServiceRoleClient();
     const storageClient = serviceClient || supabase;
 
     const { data, error } = await supabase
@@ -283,4 +358,104 @@ export async function getPublishedProjectBySlug(
     return undefined;
   }
 }
+
+/**
+ * Lightweight navigation list for previous/next project links.
+ * Fetches only ordering and label columns without querying or signing media.
+ */
+export async function fetchPublishedProjectNavList(
+  deps?: ProjectQueryDeps
+): Promise<ProjectNavEntry[]> {
+  try {
+    const supabase = await resolvePublicClient(deps);
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+      .from("projects")
+      .select("id, slug, title, asset_type, is_featured, featured_order, created_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return [];
+
+    const sorted = deduplicateAndSortProjects(
+      data as Array<{
+        id: string;
+        slug: string;
+        title: string;
+        asset_type: string;
+        is_featured: boolean | null;
+        featured_order: number | null;
+        created_at: string;
+      }>
+    );
+
+    return sorted.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+    }));
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unexpected fetch error";
+    console.error("[getPublishedProjectNavList] Exception:", message);
+    return [];
+  }
+}
+
+/**
+ * Lightweight sitemap query returning published project slugs and real updated_at timestamps.
+ * Never queries media or triggers signed URL generation.
+ */
+export async function fetchPublishedProjectSitemapEntries(
+  deps?: ProjectQueryDeps
+): Promise<ProjectSitemapEntry[]> {
+  try {
+    const supabase = await resolvePublicClient(deps);
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+      .from("projects")
+      .select("id, slug, asset_type, is_featured, featured_order, created_at, updated_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return [];
+
+    const sorted = deduplicateAndSortProjects(
+      data as Array<{
+        id: string;
+        slug: string;
+        asset_type: string;
+        is_featured: boolean | null;
+        featured_order: number | null;
+        created_at: string;
+        updated_at: string | null;
+      }>
+    );
+
+    return sorted.map((p) => {
+      const rawDate = p.updated_at || p.created_at;
+      const parsed = rawDate ? new Date(rawDate) : new Date(0);
+      return {
+        slug: p.slug,
+        lastModified: Number.isNaN(parsed.getTime()) ? new Date(0) : parsed,
+      };
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Unexpected fetch error";
+    console.error("[getPublishedProjectSitemapEntries] Exception:", message);
+    return [];
+  }
+}
+
+// Request-scoped deduplication via React.cache() (never shared across requests/users)
+export const getPublishedProjects = cache(async () => fetchPublishedProjects());
+export const getPublishedProjectBySlug = cache(async (slug: string) =>
+  fetchPublishedProjectBySlug(slug)
+);
+export const getPublishedProjectNavList = cache(async () =>
+  fetchPublishedProjectNavList()
+);
+export const getPublishedProjectSitemapEntries = cache(async () =>
+  fetchPublishedProjectSitemapEntries()
+);
 

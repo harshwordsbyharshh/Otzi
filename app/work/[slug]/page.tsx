@@ -2,7 +2,10 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getPublishedProjects, getPublishedProjectBySlug } from "@/lib/supabase/projects";
+import {
+  getPublishedProjectBySlug,
+  getPublishedProjectNavList,
+} from "@/lib/supabase/projects";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
@@ -16,17 +19,6 @@ interface WorkDetailPageProps {
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 export const revalidate = 0;
-
-export async function generateStaticParams() {
-  try {
-    const projects = await getPublishedProjects();
-    return (projects || []).map((p) => ({
-      slug: p.slug,
-    }));
-  } catch {
-    return [];
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -71,7 +63,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
     notFound();
   }
 
-  const allProjects = await getPublishedProjects();
+  const allProjects = await getPublishedProjectNavList();
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
 
   // If the current slug is missing from the published project list, or if there are no other projects,
@@ -196,6 +188,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
               title={project.title}
               thumbnailUrl={project.thumbnailUrl}
               mediaUrl={project.mediaUrl}
+              priority
               className="max-h-[75vh] w-auto mx-auto shadow-none"
             />
             <div className="flex items-center justify-between pt-4 border-t border-[#262626] mt-4 font-label-mono text-label-mono uppercase tracking-widest text-paper-dim">

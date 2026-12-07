@@ -12,6 +12,7 @@ interface MediaFrameProps {
   thumbnailUrl?: string;
   mediaUrl?: string;
   title: string;
+  priority?: boolean;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function MediaFrame({
   thumbnailUrl,
   mediaUrl,
   title,
+  priority = false,
   className = "",
 }: MediaFrameProps) {
   const getAspectClass = () => {
@@ -63,6 +65,9 @@ export function MediaFrame({
   const [duration, setDuration] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [shouldPreloadMetadata, setShouldPreloadMetadata] = useState(
+    Boolean(priority && !posterUrl)
+  );
 
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -155,6 +160,27 @@ export function MediaFrame({
       observer.disconnect();
     };
   }, [isPlayableVideo]);
+
+  // 2b. Deferred metadata preloading for below-the-fold videos without a static poster
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !isPlayableVideo || posterUrl || shouldPreloadMetadata) {
+      return;
+    }
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldPreloadMetadata(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0 }
+    );
+
+    preloadObserver.observe(container);
+    return () => preloadObserver.disconnect();
+  }, [isPlayableVideo, posterUrl, shouldPreloadMetadata]);
 
   // 3. Document visibility: pause video when the user switches tabs or backgrounds the window
   useEffect(() => {
@@ -287,6 +313,7 @@ export function MediaFrame({
       aria-label={title}
       onMouseMove={isPlaying ? showControlsTemporarily : undefined}
       onMouseEnter={isPlaying ? showControlsTemporarily : undefined}
+      onPointerEnter={isPlayableVideo ? () => setShouldPreloadMetadata(true) : undefined}
       className={`relative w-full ${getAspectClass()} bg-[#090909] border border-[#262626] overflow-hidden flex flex-col justify-between p-4 group select-none ${className}`}
     >
       {/* Background Media (Image or Video) if present */}
@@ -297,7 +324,7 @@ export function MediaFrame({
               ref={videoRef}
               src={videoSrc}
               poster={posterUrl}
-              preload="metadata"
+              preload={shouldPreloadMetadata || isPlaying ? "metadata" : "none"}
               playsInline
               {...({ "webkit-playsinline": "true", "x5-playsinline": "true" } as Record<string, string>)}
               loop
@@ -343,6 +370,9 @@ export function MediaFrame({
             <img
               src={activeMediaUrl}
               alt={title}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={priority ? "high" : undefined}
               className="w-full h-full object-cover"
             />
           )}

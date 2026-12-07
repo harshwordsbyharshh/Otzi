@@ -41,7 +41,7 @@ export function ProjectGrid({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5">
-          <ProjectCard project={projects[0]} basePath="work" />
+          <ProjectCard project={projects[0]} basePath="work" priority />
         </div>
       </div>
     );
@@ -50,7 +50,7 @@ export function ProjectGrid({
   if (projects.length === 2) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        <ProjectCard project={projects[0]} basePath="work" />
+        <ProjectCard project={projects[0]} basePath="work" priority />
         <ProjectCard project={projects[1]} basePath="work" />
       </div>
     );
@@ -60,7 +60,7 @@ export function ProjectGrid({
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5">
-          <ProjectCard project={projects[0]} basePath="work" />
+          <ProjectCard project={projects[0]} basePath="work" priority />
         </div>
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
           <ProjectCard project={projects[1]} basePath="work" />
@@ -75,7 +75,7 @@ export function ProjectGrid({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* 9:16 Vertical Reel Frame (Col 1-5) */}
         <div className="lg:col-span-5">
-          <ProjectCard project={projects[0]} basePath="work" />
+          <ProjectCard project={projects[0]} basePath="work" priority />
         </div>
 
         {/* Right Cluster (Col 6-12) */}

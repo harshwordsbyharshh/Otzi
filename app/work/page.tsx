@@ -23,12 +23,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function WorkIndexPage() {
-  const allProjects = await getPublishedProjects();
-
-  // Defensive deduplication by project ID
-  const uniqueProjects = Array.from(
-    new Map((allProjects || []).map((p) => [p.id, p])).values()
-  );
+  const uniqueProjects = await getPublishedProjects();
 
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">

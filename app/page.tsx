@@ -12,12 +12,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const publishedProjects = await getPublishedProjects();
-
-  // Defensive deduplication by project ID
-  const uniqueProjects = Array.from(
-    new Map((publishedProjects || []).map((p) => [p.id, p])).values()
-  );
+  const uniqueProjects = await getPublishedProjects();
 
   // Select up to 4 distinct projects for the featured grid without repetition
   const selectedProjects: SelectedProject[] = [];
@@ -63,7 +58,7 @@ export default async function HomePage() {
             alt="ÖTZI Cinematic Mountain Background"
             fill
             priority
-            quality={90}
+            quality={80}
             sizes="100vw"
             className="object-cover object-[56%_25%] sm:object-[54%_28%] md:object-[52%_35%] lg:object-[50%_35%] animate-hero-bg"
           />

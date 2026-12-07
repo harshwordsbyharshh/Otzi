@@ -1,5 +1,3 @@
-import type { ProjectRecord } from "../../types/project.ts";
-
 /**
  * Strict 3-tier ordering required for public ÖTZI project display:
  * Priority 1: Featured reels, ordered by saved manual position (1..5).
@@ -7,7 +5,18 @@ import type { ProjectRecord } from "../../types/project.ts";
  * Priority 3: Static posts, campaign artwork, photography projects, and case studies, newest first.
  * Tie-breaker: Deterministic sort by id DESC.
  */
-export function compareProjectsForDisplay(a: ProjectRecord, b: ProjectRecord): number {
+export type OrderableProject = {
+  id?: string;
+  asset_type: string;
+  is_featured?: boolean | null;
+  featured_order?: number | null;
+  created_at: string;
+};
+
+export function compareProjectsForDisplay(
+  a: OrderableProject,
+  b: OrderableProject
+): number {
   const aIsReel = a.asset_type === "REEL";
   const bIsReel = b.asset_type === "REEL";
 
@@ -43,5 +52,5 @@ export function compareProjectsForDisplay(a: ProjectRecord, b: ProjectRecord): n
   if (timeB !== timeA) {
     return timeB - timeA;
   }
-  return b.id.localeCompare(a.id);
+  return (b.id || "").localeCompare(a.id || "");
 }
