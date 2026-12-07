@@ -1,13 +1,15 @@
-import { createServiceRoleClient, createPublicClient } from "./server";
+import { createServiceRoleClient, createPublicClient } from "./server.ts";
 import { SelectedProject, AssetType, AspectRatio, PlatformType, ProjectMediaItem } from "@/types/homepage";
 import { ProjectRecord, MediaRecord } from "@/types/project";
-import { createMediaSignedUrl } from "./media";
+import { createMediaSignedUrl } from "./media.ts";
+import { STORAGE_BUCKET } from "../constants/media.ts";
 import {
   inferCoverMediaType,
   resolveProjectCover,
-} from "@/lib/media/coverResolution";
+} from "../media/coverResolution.ts";
+import { compareProjectsForDisplay } from "../media/projectOrdering.ts";
 
-export { inferCoverMediaType, resolveProjectCover };
+export { inferCoverMediaType, resolveProjectCover, compareProjectsForDisplay };
 
 function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
   const isDirectUrl =
@@ -25,7 +27,6 @@ function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
     aspectRatio: (p.aspect_ratio as AspectRatio) || "9:16",
     platform: (p.platform as PlatformType) || "INSTAGRAM",
     discipline: p.discipline,
-    synopsis: p.description || undefined,
     summary: p.description || undefined,
     context: p.description || undefined,
     execution: undefined,
@@ -35,42 +36,6 @@ function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
     isFeatured: p.is_featured ?? false,
     featuredOrder: p.featured_order ?? null,
   };
-}
-
-/**
- * Strict 3-tier ordering required for public ÖTZI project display:
- * Priority 1: Featured reels, ordered by saved manual position (1..5).
- * Priority 2: All other published reels, newest first.
- * Priority 3: Static posts, campaign artwork, photography projects, and case studies, newest first.
- * Tie-breaker: Deterministic sort by id DESC.
- */
-export function compareProjectsForDisplay(a: ProjectRecord, b: ProjectRecord): number {
-  const aIsReel = a.asset_type === "REEL";
-  const bIsReel = b.asset_type === "REEL";
-
-  const aFeatured = Boolean(a.is_featured && aIsReel && a.featured_order && a.featured_order >= 1 && a.featured_order <= 5);
-  const bFeatured = Boolean(b.is_featured && bIsReel && b.featured_order && b.featured_order >= 1 && b.featured_order <= 5);
-
-  // Priority 1: Both are featured reels -> sort by manual position ascending (1..5)
-  if (aFeatured && bFeatured) {
-    return (a.featured_order || 0) - (b.featured_order || 0);
-  }
-  // One is featured reel, the other is not -> featured reel comes first
-  if (aFeatured) return -1;
-  if (bFeatured) return 1;
-
-  // Priority 2 vs Priority 3: Unpinned reels vs non-reels
-  if (aIsReel && !bIsReel) return -1;
-  if (!aIsReel && bIsReel) return 1;
-
-  // Within the same tier (both unpinned reels, or both non-reels):
-  // Newest first by created_at DESC with deterministic tie-break
-  const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
-  const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
-  if (timeB !== timeA) {
-    return timeB - timeA;
-  }
-  return b.id.localeCompare(a.id);
 }
 
 export async function getPublishedProjects(): Promise<SelectedProject[]> {
@@ -148,15 +113,22 @@ export async function getPublishedProjects(): Promise<SelectedProject[]> {
             .maybeSingle();
 
           if (firstMedia?.storage_path) {
+            const provider = firstMedia.storage_provider || "supabase";
             const fallbackSignedUrl = await createMediaSignedUrl(
               storageClient,
               firstMedia.storage_path,
               3600,
-              firstMedia.storage_provider || "supabase",
+              provider,
               firstMedia.type || "image"
             );
-            const fallbackPublicUrl = storageClient.storage.from("otzi-media").getPublicUrl(firstMedia.storage_path).data?.publicUrl;
-            const resolvedFallback = fallbackSignedUrl || fallbackPublicUrl || firstMedia.storage_path;
+            const fallbackPublicUrl =
+              provider === "supabase"
+                ? storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(firstMedia.storage_path).data?.publicUrl
+                : null;
+            const resolvedFallback =
+              fallbackSignedUrl ||
+              fallbackPublicUrl ||
+              (provider === "supabase" ? firstMedia.storage_path : null);
 
             let posterSignedUrl: string | null = null;
             if (firstMedia.type === "video" && firstMedia.storage_provider === "cloudinary") {
@@ -253,30 +225,34 @@ export async function getPublishedProjectBySlug(
       const typedMedia = mediaRows as MediaRecord[];
       const mediaSequence: ProjectMediaItem[] = await Promise.all(
         typedMedia.map(async (m) => {
+          const provider = m.storage_provider || "supabase";
           const signed = await createMediaSignedUrl(
             storageClient,
             m.storage_path,
             3600,
-            m.storage_provider || "supabase",
+            provider,
             m.type
           );
-          const publicUrl = storageClient.storage.from("otzi-media").getPublicUrl(m.storage_path).data?.publicUrl;
-          const resolvedUrl = signed || publicUrl || m.storage_path;
+          const publicUrl =
+            provider === "supabase"
+              ? storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(m.storage_path).data?.publicUrl
+              : null;
+          const resolvedUrl =
+            signed || publicUrl || (provider === "supabase" ? m.storage_path : undefined);
 
           let resolvedThumbnail = resolvedUrl;
           // For Cloudinary videos, dynamically resolve a signed poster frame for the card thumbnail
           if (m.type === "video" && m.storage_provider === "cloudinary") {
-            try {
-              const { resolveCloudinaryDeliveryUrl } = await import("@/lib/media/cloudinary");
-              const poster = resolveCloudinaryDeliveryUrl(m.storage_path, {
-                resourceType: "video",
-                isPoster: true,
-              });
-              if (poster) {
-                resolvedThumbnail = poster;
-              }
-            } catch {
-              // fallback to resolvedUrl
+            const poster = await createMediaSignedUrl(
+              storageClient,
+              m.storage_path,
+              3600,
+              "cloudinary",
+              "video",
+              { isPoster: true }
+            );
+            if (poster) {
+              resolvedThumbnail = poster;
             }
           }
 

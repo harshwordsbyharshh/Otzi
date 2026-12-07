@@ -6,12 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { MobileNav } from "./MobileNav";
-
-const navLinks = [
-  { href: "/work", label: "WORK" },
-  { href: "/services", label: "SERVICES" },
-  { href: "/about", label: "ABOUT" },
-];
+import { NAV_LINKS } from "./navLinks";
 
 export function Header() {
   const pathname = usePathname();
@@ -53,7 +48,7 @@ export function Header() {
             className="hidden md:flex items-center gap-6 lg:gap-8"
             aria-label="Primary Navigation"
           >
-            {navLinks.map((link) => {
+            {NAV_LINKS.map((link) => {
               const isActive =
                 pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (

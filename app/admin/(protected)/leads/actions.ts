@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { verifyAdminAuth } from "../projects/actions";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { LeadStatus } from "@/types/lead";
 
 const VALID_STATUSES: LeadStatus[] = ["new", "contacted", "archived"];

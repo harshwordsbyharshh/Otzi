@@ -29,7 +29,7 @@ export function HairlineDivider({
 
   return (
     <hr
-      className={`w-full border-t border-[${color}] my-0 border-b-0 border-x-0 ${className}`}
+      className={`w-full border-t my-0 border-b-0 border-x-0 ${className}`}
       style={{ borderColor: color }}
     />
   );

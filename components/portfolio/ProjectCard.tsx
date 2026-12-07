@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SelectedProject } from "@/types/homepage";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ArrowLink } from "@/components/ui/ArrowLink";
+import { isPlayableVideoAsset } from "@/lib/media/mediaType";
 
 interface ProjectCardProps {
   project: SelectedProject;
@@ -19,20 +20,7 @@ export function ProjectCard({
   const targetHref = `/${basePath}/${project.slug || ""}`;
 
   const activeMediaUrl = project.mediaUrl || project.thumbnailUrl;
-  const isVideoFile =
-    Boolean(activeMediaUrl) &&
-    (activeMediaUrl!.toLowerCase().includes(".mp4") ||
-      activeMediaUrl!.toLowerCase().includes(".webm"));
-
-  const isImageExtension =
-    Boolean(activeMediaUrl) &&
-    /\.(jpe?g|png|webp|gif|svg)(\?.*)?$/i.test(activeMediaUrl!);
-
-  const isPlayableVideo =
-    Boolean(activeMediaUrl) &&
-    (isVideoFile ||
-      (!isImageExtension &&
-        (project.assetType === "REEL" || project.assetType === "SHORT FILM")));
+  const isPlayableVideo = isPlayableVideoAsset(activeMediaUrl, project.assetType);
 
   return (
     <div

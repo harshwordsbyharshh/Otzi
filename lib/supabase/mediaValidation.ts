@@ -1,26 +1,20 @@
-import { MediaType } from "@/types/project";
+import type { MediaType } from "../../types/project.ts";
+import {
+  STORAGE_BUCKET,
+  IMAGE_MAX_SIZE_BYTES,
+  VIDEO_MAX_SIZE_BYTES,
+  ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_VIDEO_MIME_TYPES,
+  generateProjectAssetPath,
+} from "../constants/media.ts";
 
-/**
- * Storage configuration & strict validation limits for media upload system.
- * Target private bucket: otzi-media
- */
-export const STORAGE_BUCKET = "otzi-media";
-
-// Upload Size Limits (Aligned with Cloudinary Free Tier: 10MB images, 100MB videos)
-export const IMAGE_MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
-export const VIDEO_MAX_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
-
-// Allowed MIME types
-export const ALLOWED_IMAGE_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
-
-export const ALLOWED_VIDEO_MIME_TYPES = [
-  "video/mp4",
-  "video/webm",
-] as const;
+export {
+  STORAGE_BUCKET,
+  IMAGE_MAX_SIZE_BYTES,
+  VIDEO_MAX_SIZE_BYTES,
+  ALLOWED_IMAGE_MIME_TYPES,
+  ALLOWED_VIDEO_MIME_TYPES,
+};
 
 // Extension to MIME mappings for consistency validation
 const EXTENSION_MIME_MAP: Record<string, string[]> = {
@@ -144,23 +138,5 @@ export function validateMediaUpload(file: {
  * Structure: projects/{projectId}/{timestamp}-{uuid8}-{safe-basename}.{ext}
  */
 export function generateSafeStoragePath(projectId: string, originalFilename: string): string {
-  const lastDot = originalFilename.lastIndexOf(".");
-  const ext = lastDot !== -1 ? originalFilename.slice(lastDot).toLowerCase() : "";
-  const rawBase = lastDot !== -1 ? originalFilename.slice(0, lastDot) : originalFilename;
-
-  // Clean filename: retain only alphanumeric, hyphen, underscore
-  const safeBase = rawBase
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w-]/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 32);
-
-  const timestamp = Date.now();
-  const randomSuffix = typeof crypto !== "undefined" && crypto.randomUUID
-    ? crypto.randomUUID().slice(0, 8)
-    : Math.random().toString(36).substring(2, 10);
-
-  const finalName = `${timestamp}-${randomSuffix}-${safeBase || "asset"}${ext}`;
-  return `projects/${projectId}/${finalName}`;
+  return generateProjectAssetPath(projectId, originalFilename, { includeExtension: true });
 }

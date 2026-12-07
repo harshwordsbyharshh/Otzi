@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { verifyAdminAuth } from "./actions";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { MediaRecord } from "@/types/project";
 import {
   STORAGE_BUCKET,
@@ -471,6 +471,7 @@ export async function uploadProjectMediaAction(
         .from("projects")
         .update({
           cover_path: storagePath,
+          cover_storage_provider: "supabase",
           updated_at: new Date().toISOString(),
         })
         .eq("id", projectId);

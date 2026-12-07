@@ -1,0 +1,246 @@
+"use client";
+
+import React, { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { submitLeadAction } from "@/app/contact/actions";
+import { ALLOWED_DISCIPLINES } from "@/types/lead";
+
+const disciplines = [...ALLOWED_DISCIPLINES];
+
+export function ContactForm() {
+  const [submitted, setSubmitted] = useState(false);
+  const [selectedDisciplines, setSelectedDisciplines] = useState<string[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [email, setEmail] = useState("");
+  const [details, setDetails] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleDisciplineToggle = (item: string) => {
+    setSelectedDisciplines((prev) =>
+      prev.includes(item) ? prev.filter((d) => d !== item) : [...prev, item]
+    );
+  };
+
+  const handleReset = () => {
+    setSubmitted(false);
+    setSelectedDisciplines([]);
+    setFullName("");
+    setOrganization("");
+    setEmail("");
+    setDetails("");
+    setErrorMessage(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      const result = await submitLeadAction({
+        full_name: fullName,
+        organization: organization || null,
+        email,
+        disciplines: selectedDisciplines,
+        details,
+      });
+
+      if (!result.success) {
+        setErrorMessage(
+          result.error || "Unable to submit your enquiry at this time. Please try again."
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
+      setSubmitted(true);
+      setIsSubmitting(false);
+    } catch {
+      setErrorMessage(
+        "An unexpected transmission failure occurred. Please try again or email us directly."
+      );
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="border border-[#262626] p-6 md:p-10 bg-surface-container-low">
+      {submitted ? (
+        <div role="alert" className="py-12 flex flex-col items-start gap-4">
+          <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            INQUIRY RECEIVED
+          </span>
+          <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
+            THANK YOU FOR YOUR INQUIRY.
+          </h2>
+          <p className="font-body-md text-body-md text-paper-dim leading-relaxed max-w-xl m-0">
+            We&apos;ll review your inquiry and get back to you directly. For direct inquiries, you can also reach us by email at{" "}
+            <a
+              href="mailto:otzimagency@gmail.com"
+              className="text-white underline hover:text-primary"
+            >
+              otzimagency@gmail.com
+            </a>
+            .
+          </p>
+          <div className="pt-6">
+            <Button type="button" variant="primary" onClick={handleReset}>
+              START ANOTHER INQUIRY
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate={false}>
+          <div className="border-b border-[#262626] pb-4">
+            <h2 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">
+              PROJECT DETAILS
+            </h2>
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="border border-primary bg-[#1f0d14] p-4 flex items-center gap-3 text-white text-sm font-label-mono"
+            >
+              <span className="text-primary font-bold" aria-hidden="true">!</span>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label
+                htmlFor="name"
+                className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
+              >
+                FULL NAME <span className="text-primary">*</span>
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="YOUR NAME"
+                className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors min-h-[44px]"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="organization"
+                className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
+              >
+                BRAND / ORGANIZATION
+              </label>
+              <input
+                id="organization"
+                name="organization"
+                type="text"
+                value={organization}
+                onChange={(e) => setOrganization(e.target.value)}
+                placeholder="BRAND NAME"
+                className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors min-h-[44px]"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="email"
+              className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
+            >
+              EMAIL ADDRESS <span className="text-primary">*</span>
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="NAME@ORGANIZATION.COM"
+              className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors min-h-[44px]"
+            />
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <span className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block">
+              SERVICE OF INTEREST
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {disciplines.map((d) => {
+                const isSelected = selectedDisciplines.includes(d);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => handleDisciplineToggle(d)}
+                    aria-pressed={isSelected}
+                    className={`flex items-center gap-3 p-3 border transition-colors text-left select-none cursor-pointer min-h-[44px] ${
+                      isSelected
+                        ? "border-primary bg-surface-container-high text-white"
+                        : "border-[#262626] bg-black text-paper-dim hover:border-paper-dim hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 border flex items-center justify-center transition-colors ${
+                        isSelected
+                          ? "border-primary bg-primary text-white"
+                          : "border-[#6b6b6b] bg-transparent"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isSelected && "✓"}
+                    </span>
+                    <span className="font-label-mono text-xs uppercase tracking-wider">
+                      {d}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <label
+              htmlFor="details"
+              className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
+            >
+              PROJECT DETAILS <span className="text-primary">*</span>
+            </label>
+            <p className="font-body-sm text-xs text-paper-dim m-0">
+              Tell us a little about your project, what you need, and any relevant timeline.
+            </p>
+            <textarea
+              id="details"
+              name="details"
+              rows={5}
+              required
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              placeholder="Tell us a little about your project, what you need, and any relevant timeline..."
+              className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors resize-y"
+            />
+          </div>
+
+          <div className="pt-4 border-t border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isSubmitting}
+              className="w-full sm:w-auto px-8 py-4 text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? "SENDING..." : "SEND INQUIRY →"}
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

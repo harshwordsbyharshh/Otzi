@@ -1,15 +1,15 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import type { ValidationResult } from "./mediaValidation.ts";
 import {
   STORAGE_BUCKET,
   IMAGE_MAX_SIZE_BYTES,
   VIDEO_MAX_SIZE_BYTES,
   ALLOWED_IMAGE_MIME_TYPES,
   ALLOWED_VIDEO_MIME_TYPES,
-  ValidationResult,
   resolveMimeType,
   validateMediaUpload,
   generateSafeStoragePath,
-} from "./mediaValidation";
+} from "./mediaValidation.ts";
 
 export {
   STORAGE_BUCKET,
@@ -48,7 +48,7 @@ export async function createMediaSignedUrl(
   // Cloudinary authenticated asset delivery
   if (storageProvider === "cloudinary") {
     try {
-      const { resolveCloudinaryDeliveryUrl } = await import("@/lib/media/cloudinary");
+      const { resolveCloudinaryDeliveryUrl } = await import("../media/cloudinary.ts");
       const effectiveMediaType: "image" | "video" =
         /\.(mp4|webm|mov|m4v|mkv|avi)(\?.*)?$/i.test(storagePath) ? "video" : mediaType;
       return resolveCloudinaryDeliveryUrl(storagePath, {

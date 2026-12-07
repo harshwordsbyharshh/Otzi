@@ -12,6 +12,7 @@ import {
   unpinFeaturedReelAction,
 } from "./actions";
 import { Button } from "@/components/ui/Button";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 import { ProjectMediaManager } from "@/components/media/ProjectMediaManager";
 
 interface ProjectFormProps {
@@ -207,23 +208,9 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-10 max-w-5xl">
       {/* Status Messages */}
-      {errorMessage && (
-        <div
-          role="alert"
-          className="border border-primary bg-black p-4 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
-        >
-          {errorMessage}
-        </div>
-      )}
+      {errorMessage && <AlertBanner variant="error" message={errorMessage} />}
 
-      {successMessage && (
-        <div
-          role="status"
-          className="border border-white/40 bg-black p-4 text-white font-label-mono text-xs uppercase tracking-wider leading-relaxed"
-        >
-          {successMessage}
-        </div>
-      )}
+      {successMessage && <AlertBanner variant="status" message={successMessage} />}
 
       {/* Primary Identity Section */}
       <div className="border border-[#262626] p-6 md:p-8 bg-surface-container-low flex flex-col gap-6">

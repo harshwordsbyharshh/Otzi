@@ -1,9 +1,9 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import { HairlineDivider } from "@/components/ui/HairlineDivider";
 import { ArrowLink } from "@/components/ui/ArrowLink";
-import { ProjectCard } from "@/components/portfolio/ProjectCard";
+import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
+import { StartProjectCta } from "@/components/sections/StartProjectCta";
 import { disciplinesData } from "@/lib/data/homepage";
 import { getPublishedProjects } from "@/lib/supabase/projects";
 import { SelectedProject } from "@/types/homepage";
@@ -146,74 +146,12 @@ export default async function HomePage() {
             </ArrowLink>
           </div>
 
-          {/* Case A: Zero published projects */}
-          {selectedProjects.length === 0 && (
-            <div className="border border-[#262626] p-12 md:p-16 bg-surface-container-low text-center flex flex-col items-center justify-center gap-3">
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
-                SELECTED PRODUCTIONS IN PREPARATION
-              </div>
-              <p className="font-body-md text-paper-dim m-0 max-w-xl leading-relaxed">
-                The studio repertoire is currently being updated. Inquire directly for specific private credentials, portfolio decks, or multi-format campaign archives.
-              </p>
-              <div className="pt-4">
-                <Button variant="accent" href="/contact">
-                  INQUIRE FOR PRIVATE REPERTOIRE
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Case B: Exactly one published project */}
-          {selectedProjects.length === 1 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5">
-                <ProjectCard project={selectedProjects[0]} basePath="work" />
-              </div>
-            </div>
-          )}
-
-          {/* Case C: Exactly two published projects */}
-          {selectedProjects.length === 2 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-              <ProjectCard project={selectedProjects[0]} basePath="work" />
-              <ProjectCard project={selectedProjects[1]} basePath="work" />
-            </div>
-          )}
-
-          {/* Case D: Exactly three published projects */}
-          {selectedProjects.length === 3 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5">
-                <ProjectCard project={selectedProjects[0]} basePath="work" />
-              </div>
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
-                <ProjectCard project={selectedProjects[1]} basePath="work" />
-                <ProjectCard project={selectedProjects[2]} basePath="work" />
-              </div>
-            </div>
-          )}
-
-          {/* Case E: Four or more published projects (Full Stitch Asymmetric Layout) */}
-          {selectedProjects.length >= 4 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* 9:16 Vertical Reel Frame (Col 1-5) */}
-              <div className="lg:col-span-5">
-                <ProjectCard project={selectedProjects[0]} basePath="work" />
-              </div>
-
-              {/* Right Cluster (Col 6-12) */}
-              <div className="lg:col-span-7 flex flex-col gap-8">
-                {/* Row of 4:5 Carousel and 1:1 Square Frame */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <ProjectCard project={selectedProjects[1]} basePath="work" />
-                  <ProjectCard project={selectedProjects[2]} basePath="work" />
-                </div>
-
-                {/* 16:9 Widescreen Cut Frame */}
-                <ProjectCard project={selectedProjects[3]} basePath="work" />
-              </div>
-            </div>
-          )}
+          <ProjectGrid
+            projects={selectedProjects}
+            emptyHeading="SELECTED PRODUCTIONS IN PREPARATION"
+            emptyDescription="The studio repertoire is currently being updated. Inquire directly for specific private credentials, portfolio decks, or multi-format campaign archives."
+            emptyCtaLabel="INQUIRE FOR PRIVATE REPERTOIRE"
+          />
         </div>
       </section>
 
@@ -321,38 +259,14 @@ export default async function HomePage() {
       {/* ====================================================================
           5. DIRECT ENGAGEMENT CTA
           ==================================================================== */}
-      <section className="w-full bg-black py-20 md:py-28 overflow-hidden" aria-label="Contact Engagement">
-        <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <div className="lg:col-span-8 flex flex-col gap-4">
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold flex items-center gap-2">
-                <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-                <span>START A PROJECT</span>
-              </div>
-              <h2 className="font-headline-lg text-headline-lg text-white uppercase tracking-tight m-0 font-extrabold leading-none">
-                LET&apos;S BUILD SOMETHING THAT MOVES.
-              </h2>
-
-              {/* Signature Runway Hairline Arrow */}
-              <HairlineDivider withRunwayArrow />
-
-              <p className="font-body-lg text-body-lg text-paper-dim max-w-2xl m-0 leading-relaxed">
-                Tell us what you&apos;re building, where you&apos;re stuck, or where you want to go. We&apos;ll take it from there.
-              </p>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end mt-6 lg:mt-0">
-              <Button
-                variant="accent"
-                href="/contact"
-                className="w-full sm:w-auto text-sm px-8 py-4 font-bold"
-              >
-                START A PROJECT
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <StartProjectCta
+        ariaLabel="Contact Engagement"
+        heading="LET'S BUILD SOMETHING THAT MOVES."
+        description="Tell us what you're building, where you're stuck, or where you want to go. We'll take it from there."
+        buttonLabel="START A PROJECT"
+        buttonVariant="accent"
+        sectionClassName="w-full bg-black py-20 md:py-28 overflow-hidden"
+      />
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
 import { getPublishedProjects } from "@/lib/supabase/projects";
-import { ProjectCard } from "@/components/portfolio/ProjectCard";
-import { HairlineDivider } from "@/components/ui/HairlineDivider";
-import { Button } from "@/components/ui/Button";
+import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
+import { StartProjectCta } from "@/components/sections/StartProjectCta";
 
 export const metadata: Metadata = {
   title: "WORK — Selected Productions & Media Suites",
@@ -116,125 +115,26 @@ export default async function WorkIndexPage() {
             </div>
           </div>
 
-          {/* Case A: Zero published projects */}
-          {uniqueProjects.length === 0 && (
-            <div className="border border-[#262626] p-12 md:p-16 bg-surface-container-low text-center flex flex-col items-center justify-center gap-3">
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
-                PRODUCTIONS CURRENTLY IN PREPARATION
-              </div>
-              <p className="font-body-md text-paper-dim m-0 max-w-xl leading-relaxed">
-                The public portfolio is currently being curated. Contact the studio for private client credentials, full reels, or multi-format campaign archives.
-              </p>
-              <div className="pt-4">
-                <Button variant="accent" href="/contact">
-                  INQUIRE FOR PRIVATE REPERTOIRE →
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Case B: Exactly one published project */}
-          {uniqueProjects.length === 1 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5">
-                <ProjectCard project={uniqueProjects[0]} basePath="work" />
-              </div>
-            </div>
-          )}
-
-          {/* Case C: Exactly two published projects */}
-          {uniqueProjects.length === 2 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-              <ProjectCard project={uniqueProjects[0]} basePath="work" />
-              <ProjectCard project={uniqueProjects[1]} basePath="work" />
-            </div>
-          )}
-
-          {/* Case D: Exactly three published projects */}
-          {uniqueProjects.length === 3 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5">
-                <ProjectCard project={uniqueProjects[0]} basePath="work" />
-              </div>
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
-                <ProjectCard project={uniqueProjects[1]} basePath="work" />
-                <ProjectCard project={uniqueProjects[2]} basePath="work" />
-              </div>
-            </div>
-          )}
-
-          {/* Case E: Four or more published projects */}
-          {uniqueProjects.length >= 4 && (
-            <>
-              {/* Primary Asymmetric Cluster: Vertical 9:16 + 4:5 Carousel & 1:1 Still */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-5">
-                  <ProjectCard project={uniqueProjects[0]} basePath="work" />
-                </div>
-                <div className="lg:col-span-7 flex flex-col gap-8">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                    <ProjectCard project={uniqueProjects[1]} basePath="work" />
-                    <ProjectCard project={uniqueProjects[2]} basePath="work" />
-                  </div>
-                  {uniqueProjects[3] && <ProjectCard project={uniqueProjects[3]} basePath="work" />}
-                </div>
-              </div>
-
-              {/* Hairline Divider between clusters if more than 4 */}
-              {uniqueProjects.length > 4 && <HairlineDivider />}
-
-              {/* Secondary Balanced Grid: Projects 4 & 5 */}
-              {uniqueProjects.length > 4 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-                  {uniqueProjects[4] && <ProjectCard project={uniqueProjects[4]} basePath="work" />}
-                  {uniqueProjects[5] && <ProjectCard project={uniqueProjects[5]} basePath="work" />}
-                </div>
-              )}
-
-              {/* Additional Productions Grid: Projects 6+ */}
-              {uniqueProjects.length > 6 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start pt-8 border-t border-[#262626]">
-                  {uniqueProjects.slice(6).map((project) => (
-                    <ProjectCard key={project.id} project={project} basePath="work" />
-                  ))}
-                </div>
-              )}
-            </>
-          )}
+          <ProjectGrid
+            projects={uniqueProjects}
+            emptyHeading="PRODUCTIONS CURRENTLY IN PREPARATION"
+            emptyDescription="The public portfolio is currently being curated. Contact the studio for private client credentials, full reels, or multi-format campaign archives."
+            emptyCtaLabel="INQUIRE FOR PRIVATE REPERTOIRE →"
+            showOverflowRows
+          />
         </div>
       </section>
 
       {/* ====================================================================
           3. DIRECT ENGAGEMENT CTA
           ==================================================================== */}
-      <section className="w-full bg-black py-20 md:py-28" aria-label="Start a project">
-        <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 flex flex-col gap-4">
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold flex items-center gap-2">
-                <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-                <span>START A PROJECT</span>
-              </div>
-              <h2 className="font-headline-lg text-headline-lg text-white uppercase tracking-tight m-0 font-extrabold leading-none">
-                START A PROJECT.
-              </h2>
-              <HairlineDivider withRunwayArrow />
-              <p className="font-body-lg text-body-lg text-paper-dim max-w-2xl m-0 leading-relaxed">
-                Have a project in mind? Tell us what you&apos;re building and where you want to take it.
-              </p>
-            </div>
-            <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end mt-6 lg:mt-0">
-              <Button
-                variant="primary"
-                href="/contact"
-                className="w-full sm:w-auto text-sm px-8 py-4 font-bold"
-              >
-                START A PROJECT →
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <StartProjectCta
+        ariaLabel="Start a project"
+        heading="START A PROJECT."
+        description="Have a project in mind? Tell us what you're building and where you want to take it."
+        buttonLabel="START A PROJECT →"
+        buttonVariant="primary"
+      />
     </div>
   );
 }

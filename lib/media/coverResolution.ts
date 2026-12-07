@@ -1,3 +1,6 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { STORAGE_BUCKET } from "../constants/media.ts";
+
 /**
  * ÖTZI Cover Resolution Helper
  *
@@ -7,6 +10,23 @@
  */
 
 export type MediaType = "image" | "video";
+
+interface StorageClientLike {
+  storage?: {
+    from: (bucket: string) => {
+      getPublicUrl: (path: string) => { data?: { publicUrl?: string | null } };
+    };
+  };
+}
+
+function isSupabaseClient(client: unknown): client is SupabaseClient {
+  return (
+    typeof client === "object" &&
+    client !== null &&
+    "storage" in client &&
+    typeof (client as StorageClientLike).storage?.from === "function"
+  );
+}
 
 export interface CoverResolutionDeps {
   createMediaSignedUrl?: (
@@ -106,7 +126,7 @@ export async function resolveProjectCover(
     try {
       const { createMediaSignedUrl } = await import("@/lib/supabase/media");
       signedUrl = await createMediaSignedUrl(
-        storageClient as any,
+        isSupabaseClient(storageClient) ? storageClient : null,
         coverPath,
         3600,
         coverProvider,
@@ -131,9 +151,9 @@ export async function resolveProjectCover(
       );
     } else {
       try {
-        const { createMediaSignedUrl } = await import("@/lib/supabase/media");
+        const { createMediaSignedUrl } = await import("../supabase/media.ts");
         posterSignedUrl = await createMediaSignedUrl(
-          storageClient as any,
+          isSupabaseClient(storageClient) ? storageClient : null,
           coverPath,
           3600,
           "cloudinary",
@@ -151,10 +171,10 @@ export async function resolveProjectCover(
   if (coverProvider === "supabase") {
     if (deps?.getPublicUrl) {
       publicUrl = deps.getPublicUrl(coverPath) || null;
-    } else if (storageClient && typeof (storageClient as any)?.storage?.from === "function") {
+    } else if (isSupabaseClient(storageClient)) {
       try {
         publicUrl =
-          (storageClient as any).storage.from("otzi-media").getPublicUrl(coverPath).data?.publicUrl || null;
+          storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(coverPath).data?.publicUrl || null;
       } catch {
         publicUrl = null;
       }

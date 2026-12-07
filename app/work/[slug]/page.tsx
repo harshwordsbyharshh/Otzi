@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getPublishedProjects, getPublishedProjectBySlug } from "@/lib/supabase/projects";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ArrowLink } from "@/components/ui/ArrowLink";
-import { Button } from "@/components/ui/Button";
+import { StartProjectCta } from "@/components/sections/StartProjectCta";
 
 interface WorkDetailPageProps {
   params: Promise<{
@@ -366,24 +366,16 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
       {/* ====================================================================
           7. START A PROJECT CTA STRIP
           ==================================================================== */}
-      <section className="w-full bg-black py-20" aria-label="Start a project">
-        <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 border border-[#262626] p-8 md:p-12 bg-surface-container-low">
-          <div className="space-y-2 max-w-2xl">
-            <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
-              START A PROJECT
-            </span>
-            <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
-              START A PROJECT WITH ÖTZI.
-            </h2>
-            <p className="font-body-md text-body-md text-paper-dim m-0">
-              Have a project in mind? Tell us what you&apos;re building and where you want to take it.
-            </p>
-          </div>
-          <Button variant="primary" href="/contact" className="px-8 py-4 text-sm font-bold shrink-0">
-            START A PROJECT →
-          </Button>
-        </div>
-      </section>
+      <StartProjectCta
+        ariaLabel="Start a project"
+        variant="card"
+        sectionClassName="w-full bg-black py-20"
+        heading="START A PROJECT WITH ÖTZI."
+        description="Have a project in mind? Tell us what you're building and where you want to take it."
+        buttonLabel="START A PROJECT →"
+        buttonVariant="primary"
+        buttonClassName="px-8 py-4 text-sm font-bold shrink-0"
+      />
     </div>
   );
 }

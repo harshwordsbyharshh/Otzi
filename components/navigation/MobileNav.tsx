@@ -4,17 +4,12 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { NAV_LINKS } from "./navLinks";
 
 interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const navLinks = [
-  { href: "/work", label: "WORK" },
-  { href: "/services", label: "SERVICES" },
-  { href: "/about", label: "ABOUT" },
-];
 
 export function MobileNav({ isOpen, onClose }: MobileNavProps) {
   const pathname = usePathname();
@@ -58,7 +53,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
       className="fixed inset-0 top-[72px] z-50 bg-black flex flex-col justify-between border-t border-[#262626] p-6 animate-none"
     >
       <nav className="flex flex-col gap-2 pt-4">
-        {navLinks.map((link) => {
+        {NAV_LINKS.map((link) => {
           const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link

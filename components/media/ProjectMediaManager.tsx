@@ -12,6 +12,7 @@ import {
 } from "@/app/admin/(protected)/projects/mediaActions";
 import { validateMediaUpload, STORAGE_BUCKET } from "@/lib/supabase/mediaValidation";
 import { createClient } from "@/lib/supabase/client";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 
 interface ProjectMediaManagerProps {
   projectId?: string;
@@ -98,6 +99,21 @@ export function ProjectMediaManager({
     if (!currentCoverPath && mediaList.length === 0) {
       setAsCover(true);
     }
+  };
+
+  const finalizeUploadedMedia = (newMedia: MediaRecord, message: string) => {
+    setMediaList((prev) => [...prev, newMedia]);
+    setStatusMessage(message);
+
+    if (asCover || !currentCoverPath) {
+      onCoverChange?.(newMedia.storage_path);
+    }
+
+    setSelectedFile(null);
+    setAltText("");
+    setAsCover(false);
+    setUploadProgress(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // Perform upload
@@ -220,21 +236,10 @@ export function ProjectMediaManager({
           return;
         }
 
-        const newMedia = completeRes.media;
-        setMediaList((prev) => [...prev, newMedia]);
-        setStatusMessage(
+        finalizeUploadedMedia(
+          completeRes.media,
           `Media asset "${selectedFile.name}" uploaded successfully to Cloudinary.`
         );
-
-        if (asCover || !currentCoverPath) {
-          onCoverChange?.(newMedia.storage_path);
-        }
-
-        setSelectedFile(null);
-        setAltText("");
-        setAsCover(false);
-        setUploadProgress(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
         return;
       }
 
@@ -288,20 +293,10 @@ export function ProjectMediaManager({
           return;
         }
 
-        const newMedia = completeRes.media;
-        setMediaList((prev) => [...prev, newMedia]);
-        setStatusMessage(`Media asset "${selectedFile.name}" uploaded successfully.`);
-
-        if (asCover || !currentCoverPath) {
-          onCoverChange?.(newMedia.storage_path);
-        }
-
-        // Reset file input
-        setSelectedFile(null);
-        setAltText("");
-        setAsCover(false);
-        setUploadProgress(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+        finalizeUploadedMedia(
+          completeRes.media,
+          `Media asset "${selectedFile.name}" uploaded successfully.`
+        );
         return;
       }
 
@@ -322,20 +317,10 @@ export function ProjectMediaManager({
           return;
         }
 
-        const newMedia = res.media;
-        setMediaList((prev) => [...prev, newMedia]);
-        setStatusMessage(`Media asset "${selectedFile.name}" uploaded successfully.`);
-
-        if (asCover || !currentCoverPath) {
-          onCoverChange?.(newMedia.storage_path);
-        }
-
-        // Reset file input
-        setSelectedFile(null);
-        setAltText("");
-        setAsCover(false);
-        setUploadProgress(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+        finalizeUploadedMedia(
+          res.media,
+          `Media asset "${selectedFile.name}" uploaded successfully.`
+        );
       } else {
         setErrorMessage(
           prepRes.error || "Direct storage upload could not be prepared for this file."
@@ -469,23 +454,9 @@ export function ProjectMediaManager({
       </div>
 
       {/* Status & Error Alerts */}
-      {errorMessage && (
-        <div
-          role="alert"
-          className="border border-primary bg-black p-4 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
-        >
-          {errorMessage}
-        </div>
-      )}
+      {errorMessage && <AlertBanner variant="error" message={errorMessage} />}
 
-      {statusMessage && (
-        <div
-          role="status"
-          className="border border-white/40 bg-black p-4 text-white font-label-mono text-xs uppercase tracking-wider leading-relaxed"
-        >
-          {statusMessage}
-        </div>
-      )}
+      {statusMessage && <AlertBanner variant="status" message={statusMessage} />}
 
       {/* Upload Dropzone & Controls */}
       <div className="border border-[#262626] p-5 bg-black flex flex-col gap-5">

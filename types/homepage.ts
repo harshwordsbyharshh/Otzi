@@ -23,7 +23,6 @@ export interface SelectedProject {
   aspectRatio: AspectRatio;
   platform: PlatformType;
   discipline?: string;
-  synopsis?: string;
   summary?: string;
   context?: string;
   execution?: string;
@@ -41,7 +40,6 @@ export interface Discipline {
   number: string;
   title: string;
   subDescription?: string;
-  subServices?: string[];
   description: string;
   scope?: string;
   deliverables: string[];

@@ -8,6 +8,7 @@ import {
   unpinFeaturedReelAction,
   reorderFeaturedReelsAction,
 } from "./actions";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 
 interface FeaturedReelsManagerProps {
   projects: ProjectRecord[];
@@ -291,39 +292,19 @@ export function FeaturedReelsManager({
 
       {/* Notifications */}
       {managerError && (
-        <div
-          role="alert"
-          className="border border-primary bg-black p-4 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed flex items-center justify-between gap-4"
-        >
-          <span>{managerError}</span>
-          <button
-            type="button"
-            onClick={() => setManagerError(null)}
-            className="text-primary hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
-            title="Dismiss"
-            aria-label="Dismiss message"
-          >
-            ✕
-          </button>
-        </div>
+        <AlertBanner
+          variant="error"
+          message={managerError}
+          onDismiss={() => setManagerError(null)}
+        />
       )}
 
       {managerSuccess && (
-        <div
-          role="status"
-          className="border border-white/40 bg-black p-4 text-white font-label-mono text-xs uppercase tracking-wider leading-relaxed flex items-center justify-between gap-4"
-        >
-          <span>{managerSuccess}</span>
-          <button
-            type="button"
-            onClick={() => setManagerSuccess(null)}
-            className="text-white/60 hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
-            title="Dismiss"
-            aria-label="Dismiss message"
-          >
-            ✕
-          </button>
-        </div>
+        <AlertBanner
+          variant="status"
+          message={managerSuccess}
+          onDismiss={() => setManagerSuccess(null)}
+        />
       )}
 
       {/* Quick Pin Selector (when capacity allows and eligible unpinned reels exist) */}

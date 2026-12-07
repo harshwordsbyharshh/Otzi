@@ -1,32 +1,10 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
+import { STORAGE_BUCKET } from "@/lib/constants/media";
 import { ProjectInput, ProjectRecord } from "@/types/project";
 import { purgeProjectMediaStorage } from "@/lib/media/deletion";
-
-export async function verifyAdminAuth() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error("UNAUTHORIZED: Session expired or invalid.");
-  }
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !profile || (profile.role !== "admin" && profile.role !== "editor")) {
-    throw new Error("UNAUTHORIZED: Insufficient permissions.");
-  }
-
-  return { supabase, user };
-}
 
 export async function createProjectAction(
   input: ProjectInput
@@ -306,7 +284,7 @@ export async function deleteProjectAction(
     if (mediaItems && mediaItems.length > 0) {
       // Purge storage files across providers with fail-fast safety
       const purgeResult = await purgeProjectMediaStorage(id, mediaItems, {
-        removeSupabasePaths: (paths) => supabase.storage.from("otzi-media").remove(paths),
+        removeSupabasePaths: (paths) => supabase.storage.from(STORAGE_BUCKET).remove(paths),
         deleteCloudinaryAsset: async (path, type) => {
           const { deleteCloudinaryAsset } = await import("@/lib/media/cloudinary");
           return deleteCloudinaryAsset(path, type);

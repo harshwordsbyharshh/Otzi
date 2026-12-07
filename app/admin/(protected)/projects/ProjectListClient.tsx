@@ -10,6 +10,7 @@ import {
   unpinFeaturedReelAction,
 } from "./actions";
 import { Button } from "@/components/ui/Button";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 import { FeaturedReelsManager } from "./FeaturedReelsManager";
 
 interface ProjectListClientProps {
@@ -216,39 +217,19 @@ export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
 
       {/* Action Messages */}
       {actionError && (
-        <div
-          role="alert"
-          className="border border-primary bg-black p-4 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed flex items-center justify-between gap-4"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-primary hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
-            title="Dismiss"
-            aria-label="Dismiss error"
-          >
-            ✕
-          </button>
-        </div>
+        <AlertBanner
+          variant="error"
+          message={actionError}
+          onDismiss={() => setActionError(null)}
+        />
       )}
 
       {actionSuccess && (
-        <div
-          role="status"
-          className="border border-white/40 bg-black p-4 text-white font-label-mono text-xs uppercase tracking-wider leading-relaxed flex items-center justify-between gap-4"
-        >
-          <span>{actionSuccess}</span>
-          <button
-            type="button"
-            onClick={() => setActionSuccess(null)}
-            className="text-white/60 hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
-            title="Dismiss"
-            aria-label="Dismiss notification"
-          >
-            ✕
-          </button>
-        </div>
+        <AlertBanner
+          variant="status"
+          message={actionSuccess}
+          onDismiss={() => setActionSuccess(null)}
+        />
       )}
 
       {/* Projects List / Table */}

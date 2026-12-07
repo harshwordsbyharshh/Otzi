@@ -1,4 +1,9 @@
 import { v2 as cloudinary } from "cloudinary";
+import {
+  IMAGE_MAX_SIZE_BYTES,
+  VIDEO_MAX_SIZE_BYTES,
+  generateProjectAssetPath,
+} from "../constants/media.ts";
 
 // Prevent accidental client-side bundling
 if (typeof window !== "undefined") {
@@ -8,8 +13,8 @@ if (typeof window !== "undefined") {
 const DEFAULT_CLOUD_NAME = "jdn58nxv";
 
 // Target limits confirmed for Free tier
-export const CLOUDINARY_MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
-export const CLOUDINARY_MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
+export const CLOUDINARY_MAX_IMAGE_SIZE_BYTES = IMAGE_MAX_SIZE_BYTES;
+export const CLOUDINARY_MAX_VIDEO_SIZE_BYTES = VIDEO_MAX_SIZE_BYTES;
 
 /**
  * Returns the configured Cloudinary cloud name, defaulting to jdn58nxv.
@@ -68,24 +73,9 @@ export function generateCloudinaryPublicId(
   projectId: string,
   originalFilename: string
 ): string {
-  const lastDot = originalFilename.lastIndexOf(".");
-  const rawBase =
-    lastDot !== -1 ? originalFilename.slice(0, lastDot) : originalFilename;
-
-  const safeBase = rawBase
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w-]/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 32);
-
-  const timestamp = Date.now();
-  const randomSuffix =
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID().slice(0, 8)
-      : Math.random().toString(36).substring(2, 10);
-
-  return `projects/${projectId}/${timestamp}-${randomSuffix}-${safeBase || "asset"}`;
+  return generateProjectAssetPath(projectId, originalFilename, {
+    includeExtension: false,
+  });
 }
 
 export interface UploadSignatureResult {
@@ -396,3 +386,5 @@ export async function deleteCloudinaryAsset(
     return { success: false, error: message };
   }
 }
+
+

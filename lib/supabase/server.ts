@@ -1,23 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-
-function formatSupabaseUrl(url?: string): string | null {
-  if (!url) return null;
-  const trimmed = url.trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed;
-  }
-  return `https://${trimmed}`;
-}
+import { formatSupabaseUrl, getSupabasePublicConfig } from "./config.ts";
 
 export async function createClient() {
   const cookieStore = await cookies();
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseUrl = formatSupabaseUrl(rawUrl);
+  const { supabaseUrl, supabaseKey } = getSupabasePublicConfig();
 
   if (!supabaseKey || !supabaseUrl) {
     throw new Error(
@@ -52,8 +39,7 @@ export async function createClient() {
  */
 export function createServiceRoleClient() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseUrl = formatSupabaseUrl(rawUrl);
+  const supabaseUrl = formatSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   if (!serviceKey || !supabaseUrl) {
     return null;
@@ -80,11 +66,7 @@ export function createServiceRoleClient() {
  * Never calls cookies() so it is safe to use in static generation, build-time, and serverless.
  */
 export function createPublicClient() {
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseUrl = formatSupabaseUrl(rawUrl);
+  const { supabaseUrl, supabaseKey } = getSupabasePublicConfig();
 
   if (!supabaseKey || !supabaseUrl) {
     return null;

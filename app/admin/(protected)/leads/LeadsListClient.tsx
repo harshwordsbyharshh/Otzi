@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { LeadRecord, LeadStatus, LeadFilterStatus } from "@/types/lead";
 import { updateLeadStatusAction, deleteLeadAction } from "./actions";
+import { AlertBanner } from "@/components/ui/AlertBanner";
 
 interface LeadsListClientProps {
   initialLeads: LeadRecord[];
@@ -76,35 +77,23 @@ export function LeadsListClient({ initialLeads }: LeadsListClientProps) {
     <div className="flex flex-col gap-8">
       {/* Feedback Messages */}
       {actionError && (
-        <div
-          role="alert"
-          className="border border-primary bg-[#1f0d14] p-4 text-white text-sm font-label-mono flex items-center justify-between"
-        >
-          <span>{actionError}</span>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-paper-dim hover:text-white uppercase text-xs"
-          >
-            [DISMISS]
-          </button>
-        </div>
+        <AlertBanner
+          variant="error"
+          tone="tinted"
+          dismissStyle="text"
+          message={actionError}
+          onDismiss={() => setActionError(null)}
+        />
       )}
 
       {actionSuccess && (
-        <div
-          role="status"
-          className="border border-[#262626] bg-[#141414] p-4 text-white text-sm font-label-mono flex items-center justify-between"
-        >
-          <span className="text-primary font-bold">{actionSuccess}</span>
-          <button
-            type="button"
-            onClick={() => setActionSuccess(null)}
-            className="text-paper-dim hover:text-white uppercase text-xs"
-          >
-            [DISMISS]
-          </button>
-        </div>
+        <AlertBanner
+          variant="status"
+          tone="tinted"
+          dismissStyle="text"
+          message={actionSuccess}
+          onDismiss={() => setActionSuccess(null)}
+        />
       )}
 
       {/* Filter Tabs Matrix */}

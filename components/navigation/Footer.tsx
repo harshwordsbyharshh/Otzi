@@ -1,14 +1,9 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { BackToTopButton } from "./BackToTopButton";
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <footer className="w-full bg-black border-t border-[#262626] overflow-hidden">
       <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 pt-16 md:pt-24 pb-8">
@@ -56,14 +51,7 @@ export function Footer() {
 
           {/* Back to top & Studio info */}
           <div className="md:col-span-6 xl:col-span-3 flex flex-col justify-between items-start md:items-end space-y-4">
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="inline-flex items-center gap-2 font-label-action text-label-action uppercase text-white hover:text-primary border border-[#262626] hover:border-white px-4 py-2 transition-colors cursor-pointer select-none min-h-[44px]"
-            >
-              <span>BACK TO TOP</span>
-              <span aria-hidden="true">↑</span>
-            </button>
+            <BackToTopButton />
             <div className="flex flex-col items-start md:items-end gap-2.5">
               <Link href="/" aria-label="ÖTZI Agency Home" className="block select-none">
                 <Image

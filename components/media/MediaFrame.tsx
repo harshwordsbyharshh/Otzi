@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { AspectRatio, AssetType, PlatformType } from "@/types/homepage";
+import { isPlayableVideoAsset } from "@/lib/media/mediaType";
 
 interface MediaFrameProps {
   aspectRatio: AspectRatio;
@@ -40,20 +41,7 @@ export function MediaFrame({
 
   const activeMediaUrl = mediaUrl || thumbnailUrl;
 
-  const isVideoFile =
-    Boolean(activeMediaUrl) &&
-    (activeMediaUrl!.toLowerCase().includes(".mp4") ||
-      activeMediaUrl!.toLowerCase().includes(".webm"));
-
-  const isImageExtension =
-    Boolean(activeMediaUrl) &&
-    /\.(jpe?g|png|webp|gif|svg)(\?.*)?$/i.test(activeMediaUrl!);
-
-  const isPlayableVideo =
-    Boolean(activeMediaUrl) &&
-    (isVideoFile ||
-      (!isImageExtension &&
-        (assetType === "REEL" || assetType === "SHORT FILM")));
+  const isPlayableVideo = isPlayableVideoAsset(activeMediaUrl, assetType);
 
   const posterUrl =
     thumbnailUrl && /\.(jpe?g|png|webp|gif|svg)(\?.*)?$/i.test(thumbnailUrl)
@@ -190,8 +178,8 @@ export function MediaFrame({
 
   // 4. Cleanup on component unmount
   useEffect(() => {
+    const video = videoRef.current;
     return () => {
-      const video = videoRef.current;
       if (video && !video.paused) {
         video.pause();
       }

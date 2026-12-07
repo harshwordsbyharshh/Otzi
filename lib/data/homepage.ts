@@ -22,7 +22,6 @@ export const disciplinesData: Discipline[] = [
     id: "discipline-02",
     number: "02",
     title: "AI AGENTS",
-    subServices: ["AI ASSISTANTS", "AI RECEPTIONISTS", "WORKFLOW AUTOMATION"],
     description:
       "We build AI-powered agents that help businesses automate communication and repetitive workflows.",
     scope:

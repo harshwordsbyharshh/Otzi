@@ -1,8 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
 import { getAllDisciplines } from "@/lib/data/homepage";
-import { HairlineDivider } from "@/components/ui/HairlineDivider";
 import { Button } from "@/components/ui/Button";
+import { StartProjectCta } from "@/components/sections/StartProjectCta";
 
 export const metadata: Metadata = {
   title: "SERVICES — Five Core Disciplines",
@@ -184,34 +184,13 @@ export default function ServicesPage() {
       {/* ====================================================================
           3. ENGAGEMENT DIRECTIVE CTA
           ==================================================================== */}
-      <section className="w-full bg-black py-20 md:py-28" aria-label="Capabilities Engagement">
-        <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 flex flex-col gap-4">
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold flex items-center gap-2">
-                <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-                <span>START A PROJECT</span>
-              </div>
-              <h2 className="font-headline-lg text-headline-lg text-white uppercase tracking-tight m-0 font-extrabold leading-none">
-                START A PROJECT.
-              </h2>
-              <HairlineDivider withRunwayArrow />
-              <p className="font-body-lg text-body-lg text-paper-dim max-w-2xl m-0 leading-relaxed">
-                Tell us what you need. We&apos;ll take it from there.
-              </p>
-            </div>
-            <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end mt-6 lg:mt-0">
-              <Button
-                variant="primary"
-                href="/contact"
-                className="w-full sm:w-auto text-sm px-8 py-4 font-bold"
-              >
-                START A PROJECT →
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <StartProjectCta
+        ariaLabel="Capabilities Engagement"
+        heading="START A PROJECT."
+        description="Tell us what you need. We'll take it from there."
+        buttonLabel="START A PROJECT →"
+        buttonVariant="primary"
+      />
     </div>
   );
 }
