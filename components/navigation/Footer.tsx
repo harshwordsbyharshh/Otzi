@@ -81,7 +81,7 @@ export function Footer() {
         className="w-full select-none pointer-events-none overflow-hidden leading-none"
         aria-hidden="true"
       >
-        <div className="font-display-xl text-[18vw] leading-[0.78] font-extrabold uppercase tracking-tighter text-[#181818] text-center translate-y-[15%]">
+        <div className="font-display-xl text-[18vw] leading-[0.78] font-extrabold uppercase tracking-tighter text-[#5a5a5a] text-center translate-y-[15%]">
           ÖTZI
         </div>
       </div>
