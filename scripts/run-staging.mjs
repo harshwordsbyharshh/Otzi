@@ -3,7 +3,8 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { parseEnvContent, validateStagingEnvironment } from "../lib/env/stagingGuard.ts";
 
-const mode = process.argv[2] === "start" ? "start" : "dev";
+const rawMode = process.argv[2];
+const mode = rawMode === "start" ? "start" : rawMode === "build" ? "build" : "dev";
 const port = process.argv[3] || "3001";
 const rootDir = process.cwd();
 const stagingPath = path.join(rootDir, ".env.staging.local");
@@ -37,7 +38,8 @@ console.log(
 );
 
 const nextBin = path.join(rootDir, "node_modules", "next", "dist", "bin", "next");
-const child = spawn(process.execPath, [nextBin, mode, "-p", port], {
+const nextArgs = mode === "build" ? [nextBin, "build"] : [nextBin, mode, "-p", port];
+const child = spawn(process.execPath, nextArgs, {
   cwd: rootDir,
   stdio: "inherit",
   env: {
