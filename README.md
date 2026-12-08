@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ÖTZI — Creative Marketing & AI Automation Agency Platform
 
-## Getting Started
+Production Next.js App Router web application and Admin CMS for **ÖTZI** (`https://otzi-vvtt.vercel.app/`), featuring a brutalist editorial portfolio, contact intake pipeline, and private dual-provider media management (Cloudinary + Supabase Storage).
 
-First, run the development server:
+---
 
+## Technology Stack
+
+- **Framework:** Next.js `16.5.0` (App Router, Turbopack, Server Actions)
+- **UI & Styling:** React `19.2.9`, TypeScript `5.9.3`, Tailwind CSS v4 (`Space Grotesk` + `Hanken Grotesk`)
+- **Backend & Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`, PostgreSQL + Row Level Security)
+- **Media:** Cloudinary (`cloudinary` v2 authenticated uploads & signed delivery) with Supabase Storage (`otzi-media`) fallback
+- **Deployment:** Vercel
+
+---
+
+## Core Services Represented
+
+1. **Social Media Management & Marketing**
+2. **AI Agents**
+3. **Paid Ad Management**
+4. **Google Business Profile Management**
+5. **SEO Management**
+6. **Custom Web Development**
+
+---
+
+## Installation & Local Development
+
+### Prerequisites
+- **Node.js:** `20+` for Next.js runtime/build; **`22.18+` / `24.x`** recommended for running `npm test` (uses Node native TypeScript type stripping).
+- **npm:** `10+`
+
+### Setup
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd Otzi
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Populate `.env.local` with your **development/staging** Supabase and Cloudinary credentials. See [`.env.example`](.env.example) for server-only vs. public variable boundaries.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Commands
+```bash
+# Start local development server (http://localhost:3000)
+npm run dev
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Type-check & lint
+npx tsc --noEmit
+npm run lint
 
-## Learn More
+# Run automated test suite (Node test runner)
+npm test
 
-To learn more about Next.js, take a look at the following resources:
+# Dependency security audit
+npm audit
+npm audit --omit=dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Production build & local production server
+npm run build
+npm run start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Architecture & Operations Documentation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Folder structure, Server/Client boundaries, CMS, media dual-provider flows, caching, and security boundaries.
+- [docs/SECURITY.md](docs/SECURITY.md) — Security controls, rate limiting, media verification, release-blocking security backlog, and remediation plan.
+- [docs/TESTING.md](docs/TESTING.md) — Automated test coverage, Playwright/axe/Lighthouse verification, and isolated staging setup guide.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel environment setup, `otzimarketing.in` custom domain migration checklist, and non-destructive rollback procedures.
+- [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) — Studio CMS guide for creating projects, uploading media, pinning featured reels, and managing leads.
+- [docs/SEO_AEO_GEO_STRATEGY.md](docs/SEO_AEO_GEO_STRATEGY.md) — Technical SEO, structured data, AEO/GEO strategy, keyword mapping, and growth roadmap.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Known Limitations
+
+- **Direct `leads` RLS policy:** The database migration grants `INSERT ON public.leads TO anon`, which allows direct Supabase PostgREST inserts bypassing Next.js Server Action validation/rate limits until remediated in a separate database migration (see [docs/SECURITY.md](docs/SECURITY.md)).
+- **In-memory rate limiting:** `BoundedRateLimiter` protects individual serverless instances rather than globally across cold starts/regions.
+- **Staging verification:** Authenticated admin CRUD and upload E2E flows require an isolated staging Supabase/Cloudinary project (see [docs/TESTING.md](docs/TESTING.md)).
+- **Legacy Supabase MP4s:** Un-postered MP4 covers issue HTTP `206` range requests during playback initialization (see video optimization proposal in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
