@@ -15,17 +15,17 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "ÖTZI — Social Media Management & Creative Production",
+    title: "ÖTZI — Social Media Management, Custom Web Development & Creative Production",
     description:
-      "ÖTZI builds and manages the digital presence brands need — social media management, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
+      "ÖTZI builds and manages the digital presence brands need — social media management, custom web development, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
     url: "/",
     images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "ÖTZI Agency" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ÖTZI — Social Media Management & Creative Production",
+    title: "ÖTZI — Social Media Management, Custom Web Development & Creative Production",
     description:
-      "ÖTZI builds and manages the digital presence brands need — social media management, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
+      "ÖTZI builds and manages the digital presence brands need — social media management, custom web development, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
     images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
@@ -189,8 +189,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* 5-Discipline Editorial Split Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          {/* 6-Discipline Editorial Split Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {disciplinesData.map((d) => (
               <div
                 key={d.id}

@@ -11,24 +11,24 @@ import {
 } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
-  title: "SERVICES — Five Core Disciplines",
+  title: "SERVICES — Six Core Disciplines",
   description:
-    "Explore ÖTZI's five core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, and SEO Management.",
+    "Explore ÖTZI's six core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, SEO Management, and Custom Web Development.",
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "SERVICES — Five Core Disciplines | ÖTZI",
+    title: "SERVICES — Six Core Disciplines | ÖTZI",
     description:
-      "Explore ÖTZI's five core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, and SEO Management.",
+      "Explore ÖTZI's six core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, SEO Management, and Custom Web Development.",
     url: "/services",
     images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "ÖTZI Services" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SERVICES — Five Core Disciplines | ÖTZI",
+    title: "SERVICES — Six Core Disciplines | ÖTZI",
     description:
-      "Explore ÖTZI's five core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, and SEO Management.",
+      "Explore ÖTZI's six core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, SEO Management, and Custom Web Development.",
     images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
@@ -64,7 +64,7 @@ export default function ServicesPage() {
               id="services-heading"
               className="font-display-xl text-display-xl uppercase tracking-tighter text-white m-0 max-w-6xl leading-none select-none"
             >
-              FIVE SERVICES.
+              SIX SERVICES.
               <br />
               ONE CLEAR DIRECTION.
             </h1>
@@ -72,7 +72,7 @@ export default function ServicesPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-8 border-t border-[#262626] items-start">
               <div className="lg:col-span-7 space-y-4">
                 <p className="font-body-lg text-body-lg text-paper-dim leading-relaxed max-w-2xl m-0">
-                  ÖTZI helps brands build a stronger digital presence through social media, creative production, advertising, AI-powered systems, Google Business, and SEO.
+                  ÖTZI helps brands build a stronger digital presence through social media, creative production, advertising, AI-powered systems, Google Business, SEO, and custom web development.
                 </p>
                 <div className="pt-2">
                   <Button variant="primary" href="/contact">

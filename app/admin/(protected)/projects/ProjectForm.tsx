@@ -38,6 +38,7 @@ const DISCIPLINES = [
   "PAID AD MANAGEMENT",
   "GOOGLE BUSINESS PROFILE MANAGEMENT",
   "SEO MANAGEMENT",
+  "CUSTOM WEB DEVELOPMENT",
   "CONTENT PRODUCTION",
   "CREATIVE DIRECTION",
 ];
@@ -515,17 +516,16 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
                 type="button"
                 onClick={handleToggleFeatured}
                 disabled={pinningFeatured || (!isFeatured && !published)}
-                className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none font-bold ${
-                  isFeatured
+                className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none font-bold ${isFeatured
                     ? "border-primary text-primary hover:bg-primary hover:text-white"
                     : "border-white bg-white text-black hover:bg-primary hover:border-primary hover:text-white disabled:opacity-30 disabled:cursor-not-allowed"
-                }`}
+                  }`}
               >
                 {pinningFeatured
                   ? "UPDATING..."
                   : isFeatured
-                  ? "UNPIN FROM FEATURED"
-                  : "PIN AS FEATURED REEL"}
+                    ? "UNPIN FROM FEATURED"
+                    : "PIN AS FEATURED REEL"}
               </button>
             </div>
           </div>
@@ -542,8 +542,8 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
               {loading
                 ? "SAVING SPECIFICATIONS..."
                 : mode === "create"
-                ? "INITIALIZE PRODUCTION"
-                : "SAVE CHANGES"}
+                  ? "INITIALIZE PRODUCTION"
+                  : "SAVE CHANGES"}
             </Button>
 
             <Link

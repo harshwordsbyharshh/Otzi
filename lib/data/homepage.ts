@@ -1,4 +1,4 @@
-import { Discipline } from "@/types/homepage";
+import type { Discipline } from "../../types/homepage.ts";
 
 export const disciplinesData: Discipline[] = [
   {
@@ -85,6 +85,23 @@ export const disciplinesData: Discipline[] = [
       "Keyword research and search intent mapping",
       "On-page structure, content, and metadata optimisation",
       "Search visibility tracking and reporting",
+    ],
+  },
+  {
+    id: "discipline-06",
+    number: "06",
+    title: "CUSTOM WEB DEVELOPMENT",
+    description:
+      "Your business is unique. Your website should be too. We design and develop custom websites tailored to your brand, business objectives and customer needs.",
+    scope:
+      "Custom website design and front-to-back development built around brand identity, business goals, and user requirements.",
+    deliverables: ["CUSTOM DESIGN", "WEB DEVELOPMENT", "BRAND ALIGNMENT"],
+    platforms: ["WEB", "CUSTOM"],
+    methodology: [
+      "Discovery of brand identity, business objectives, and customer needs",
+      "Custom interface design aligned with visual identity",
+      "Responsive web development and technical implementation",
+      "Pre-launch quality verification and deployment",
     ],
   },
 ];

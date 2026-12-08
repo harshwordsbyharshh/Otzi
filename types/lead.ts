@@ -5,6 +5,7 @@ export const ALLOWED_DISCIPLINES = [
   "Google Business Profile Management",
   "SEO Management",
   "Creative Production",
+  "Custom Web Development",
 ] as const;
 
 export type AllowedDiscipline = (typeof ALLOWED_DISCIPLINES)[number];

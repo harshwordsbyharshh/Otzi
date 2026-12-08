@@ -255,3 +255,42 @@ test("security configuration: public Supabase config excludes service role and n
   assert.ok(nextCfg.includes("Strict-Transport-Security"));
   assert.ok(nextCfg.includes("X-Robots-Tag"));
 });
+
+test("Custom Web Development integration: present in disciplinesData, ALLOWED_DISCIPLINES, and accepted by processLeadSubmission", async () => {
+  const { disciplinesData } = await import("../lib/data/homepage.ts");
+  const { ALLOWED_DISCIPLINES } = await import("../types/lead.ts");
+
+  assert.equal(disciplinesData.length, 6);
+  const webDev = disciplinesData.find((d) => d.id === "discipline-06");
+  assert.ok(webDev);
+  assert.equal(webDev.title, "CUSTOM WEB DEVELOPMENT");
+  assert.equal(
+    webDev.description,
+    "Your business is unique. Your website should be too. We design and develop custom websites tailored to your brand, business objectives and customer needs."
+  );
+  assert.ok(ALLOWED_DISCIPLINES.includes("Custom Web Development"));
+
+  const inserts = [];
+  const res = await processLeadSubmission(
+    {
+      full_name: "Web Client",
+      email: "client@example.com",
+      disciplines: ["Custom Web Development"],
+      details: "Custom company website.",
+    },
+    {
+      getClient: () => ({
+        from: () => ({
+          insert: async (row) => {
+            inserts.push(row);
+            return { error: null };
+          },
+        }),
+      }),
+      getHeaders: async () => new Headers(),
+      rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
+    }
+  );
+  assert.equal(res.success, true);
+  assert.deepEqual(inserts[0].disciplines, ["Custom Web Development"]);
+});

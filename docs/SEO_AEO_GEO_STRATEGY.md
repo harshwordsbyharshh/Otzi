@@ -18,7 +18,7 @@ This document separates **implemented technical foundations** (live in Step 6) f
 ### Structured Data ([lib/seo/structuredData.ts](file:///c:/Users/0mkar/OneDrive/Documents/myprojects/Otzi/lib/seo/structuredData.ts))
 - **Root Layout (`Organization`, `WebSite`)**: Consistent `@id` graph using verified contact email (`otzimagency@gmail.com`), logo (`/logo.png`), and verified social links (`instagram.com/otzi.marketing/`, `x.com/otzimagency`).
 - **Route Breadcrumbs (`BreadcrumbList`)**: Applied on `/work`, `/work/[slug]`, `/services`, `/about`, and `/contact`.
-- **Services (`/services`)**: `OfferCatalog` + `Service` items generated directly from `disciplinesData` in `lib/data/homepage.ts`.
+- **Services (`/services`)**: `OfferCatalog` + `Service` items generated directly from all six `disciplinesData` entries in `lib/data/homepage.ts` (including Custom Web Development).
 - **Portfolio Projects (`/work/[slug]`)**: `CreativeWork` referencing `Organization` `@id`, discipline, year, and public project URL.
 - **Compliance Note**: Zero fabricated reviews, ratings, or unverified physical `LocalBusiness` addresses are emitted. Schema presence improves machine readability but does not guarantee search rich results.
 
@@ -61,12 +61,9 @@ This document separates **implemented technical foundations** (live in Step 6) f
 | `/services/seo` | **Proposed** | Commercial | Technical SEO, on-page optimization & search intent strategy |
 | `/services/web-development` | **Proposed** | Commercial | Custom website design and web development tailored to individual client requirements |
 
-### D.1 Custom Web Development Integration Proposal (Pending Owner Approval)
-- **Current gap:** `Custom Web Development` is a confirmed core service, but does not yet appear in `lib/data/homepage.ts` (`disciplinesData` 01–05), `types/lead.ts` (`ALLOWED_DISCIPLINES`), `/`, `/services`, `/contact`, or `OfferCatalog` JSON-LD.
-- **Proposed integration (once approved):**
-  1. Add discipline `06. CUSTOM WEB DEVELOPMENT` (`"Custom-designed and engineered websites built to individual client requirements."`) to `lib/data/homepage.ts`.
-  2. Add `"Custom Web Development"` to `ALLOWED_DISCIPLINES` in `types/lead.ts` (automatically updating `ContactForm` options, `sanitizeDisciplines` validation, and admin lead badges).
-  3. Include `06. CUSTOM WEB DEVELOPMENT` in `OfferCatalog` JSON-LD only after visible copy is live on `/` and `/services`.
+### D.1 Custom Web Development Integration Status
+- **Implemented (Step 7.1):** `Custom Web Development` (`06. CUSTOM WEB DEVELOPMENT`) is now integrated into `lib/data/homepage.ts`, `types/lead.ts` (`ALLOWED_DISCIPLINES`), homepage `/`, `/services`, `/contact`, server-side lead validation, admin lead badges, and `OfferCatalog` JSON-LD.
+- **Proposed next step:** Dedicated `/services/web-development` landing page once future service subpages are approved.
 
 ### E. Internal Linking Recommendations (Design-Preserving)
 - Link service cards on `/` (`disciplinesData`) directly to `/services#discipline-01`..`05` anchors.
