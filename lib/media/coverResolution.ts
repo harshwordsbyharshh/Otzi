@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { STORAGE_BUCKET } from "../constants/media.ts";
 
 /**
  * ÖTZI Cover Resolution Helper
@@ -166,22 +165,20 @@ export async function resolveProjectCover(
     }
   }
 
-  // Supabase public URL fallback for legacy assets
+  // Legacy public URL fallback ONLY when explicitly injected by unit tests (deps.getPublicUrl).
+  // When otzi-media is private, runtime callers must never fall back to getPublicUrl or raw storage paths.
   let publicUrl: string | null = null;
-  if (coverProvider === "supabase") {
-    if (deps?.getPublicUrl) {
-      publicUrl = deps.getPublicUrl(coverPath) || null;
-    } else if (isSupabaseClient(storageClient)) {
-      try {
-        publicUrl =
-          storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(coverPath).data?.publicUrl || null;
-      } catch {
-        publicUrl = null;
-      }
-    }
+  if (coverProvider === "supabase" && deps?.getPublicUrl) {
+    publicUrl = deps.getPublicUrl(coverPath) || null;
   }
 
-  const resolvedPrimary = signedUrl || publicUrl || coverPath;
+  const isDirectStaticOrExternal =
+    coverPath.startsWith("http://") ||
+    coverPath.startsWith("https://") ||
+    coverPath.startsWith("/");
+
+  const resolvedPrimary =
+    signedUrl || publicUrl || (isDirectStaticOrExternal ? coverPath : undefined);
   const resolvedThumbnail = posterSignedUrl || resolvedPrimary;
 
   return {

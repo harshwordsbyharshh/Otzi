@@ -102,7 +102,7 @@ test("resolveProjectCover does not invoke Supabase getPublicUrl when provider is
   );
 
   assert.equal(supabaseFallbackCalled, false, "Cloudinary assets must never fall back to Supabase getPublicUrl");
-  assert.equal(res.mediaUrl, "projects/p1/1234-abcd-reel");
+  assert.equal(res.mediaUrl, undefined, "Failed signing must not leak raw relative storage path");
 });
 
 test("compareProjectsForDisplay enforces 3-tier priority ordering", () => {

@@ -402,3 +402,58 @@ test("deleteProjectAction and deleteLeadAction enforce admin role before storage
   assert.match(leadActionsSrc, /verifyAdminAuth\(\{\s*requiredRole:\s*["']admin["']\s*\}\)/);
   assert.match(leadActionsSrc, /deletedLead\.length === 0/, "deleteLeadAction must reject zero-row deletes");
 });
+
+test("resolveProjectCover fails safely without getPublicUrl or raw relative path leaks when signing returns null", async () => {
+  const { resolveProjectCover } = await import("../lib/media/coverResolution.ts");
+  let publicUrlInvoked = false;
+
+  const mockSupabaseClient = {
+    storage: {
+      from: () => ({
+        getPublicUrl: () => {
+          publicUrlInvoked = true;
+          return { data: { publicUrl: "https://example.supabase.co/storage/v1/object/public/otzi-media/projects/p1/draft.mp4" } };
+        },
+      }),
+    },
+  };
+
+  const res = await resolveProjectCover(
+    mockSupabaseClient,
+    "projects/p1/draft.mp4",
+    "supabase",
+    "REEL",
+    { createMediaSignedUrl: async () => null }
+  );
+
+  assert.equal(publicUrlInvoked, false, "Runtime must never fall back to getPublicUrl for private bucket paths");
+  assert.equal(res.mediaUrl, undefined, "Failed signing must not leak raw storage path");
+  assert.equal(res.thumbnailUrl, undefined, "Failed signing must not leak raw storage path as thumbnail");
+
+  // Direct static/local asset paths remain supported
+  const staticRes = await resolveProjectCover(
+    mockSupabaseClient,
+    "/images/otzi-hero.png",
+    "supabase",
+    "POST",
+    { createMediaSignedUrl: async (_c, p) => p }
+  );
+  assert.equal(staticRes.mediaUrl, "/images/otzi-hero.png");
+});
+
+test("public dynamic routes prevent stale signed URL caching and exclude signed URLs from SEO metadata", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = process.cwd();
+
+  const homeSrc = fs.readFileSync(path.join(root, "app", "page.tsx"), "utf8");
+  const workSrc = fs.readFileSync(path.join(root, "app", "work", "page.tsx"), "utf8");
+  const slugSrc = fs.readFileSync(path.join(root, "app", "work", "[slug]", "page.tsx"), "utf8");
+  const sitemapSrc = fs.readFileSync(path.join(root, "app", "sitemap.ts"), "utf8");
+
+  const slugMetaSection = slugSrc.slice(0, slugSrc.indexOf("export default"));
+  assert.match(homeSrc, /export const revalidate\s*=\s*0/);
+  assert.match(workSrc, /export const revalidate\s*=\s*0/);
+  assert.doesNotMatch(slugMetaSection, /thumbnailUrl|mediaUrl/);
+  assert.doesNotMatch(sitemapSrc, /thumbnailUrl|mediaUrl/);
+});

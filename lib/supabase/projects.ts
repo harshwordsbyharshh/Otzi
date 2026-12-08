@@ -9,7 +9,6 @@ import type {
 } from "../../types/homepage.ts";
 import type { ProjectRecord, MediaRecord } from "../../types/project.ts";
 import { createMediaSignedUrl } from "./media.ts";
-import { STORAGE_BUCKET } from "../constants/media.ts";
 import {
   inferCoverMediaType,
   resolveProjectCover,
@@ -196,14 +195,7 @@ export async function fetchPublishedProjects(
               provider,
               firstMedia.type || "image"
             );
-            const fallbackPublicUrl =
-              provider === "supabase"
-                ? storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(firstMedia.storage_path).data?.publicUrl
-                : null;
-            const resolvedFallback =
-              fallbackSignedUrl ||
-              fallbackPublicUrl ||
-              (provider === "supabase" ? firstMedia.storage_path : null);
+            const resolvedFallback = fallbackSignedUrl;
 
             let posterSignedUrl: string | null = null;
             if (firstMedia.type === "video" && firstMedia.storage_provider === "cloudinary") {
@@ -308,12 +300,7 @@ export async function fetchPublishedProjectBySlug(
             provider,
             m.type
           );
-          const publicUrl =
-            provider === "supabase"
-              ? storageClient.storage.from(STORAGE_BUCKET).getPublicUrl(m.storage_path).data?.publicUrl
-              : null;
-          const resolvedUrl =
-            signed || publicUrl || (provider === "supabase" ? m.storage_path : undefined);
+          const resolvedUrl = signed || undefined;
 
           let resolvedThumbnail = resolvedUrl;
           // For Cloudinary videos, dynamically resolve a signed poster frame for the card thumbnail
