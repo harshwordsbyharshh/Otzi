@@ -20,7 +20,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
       <section className="w-full py-20 md:py-32" aria-labelledby="error-heading">
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="max-w-4xl space-y-8">
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>SYSTEM NOTICE</span>
             </div>

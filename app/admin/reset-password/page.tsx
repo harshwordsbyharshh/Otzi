@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
     <div className="w-full flex-1 flex items-center justify-center py-16 md:py-24 px-4 bg-black min-h-[calc(100vh-72px)]">
       <div className="w-full max-w-md border border-[#262626] bg-surface-container-low p-8 md:p-10">
         <div className="border-b border-[#262626] pb-6 mb-8 space-y-2">
-          <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+          <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
             <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
             <span>ÖTZI ADMIN</span>
           </div>
@@ -111,7 +111,7 @@ export default function ResetPasswordPage() {
             <p
               id="reset-password-error"
               role="alert"
-              className="border border-primary bg-black p-3 font-label-mono text-xs text-primary uppercase tracking-wider m-0"
+              className="border border-primary bg-black p-3 font-label-mono text-xs text-primary-text uppercase tracking-wider m-0"
             >
               {message}
             </p>

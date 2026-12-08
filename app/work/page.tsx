@@ -37,7 +37,7 @@ export default async function WorkIndexPage() {
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="flex flex-col gap-6 md:gap-8">
             {/* Header Accent Motif */}
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>SELECTED WORK</span>
             </div>
@@ -104,7 +104,7 @@ export default async function WorkIndexPage() {
               <h2 className="font-display-sm text-display-sm uppercase tracking-tight text-white m-0 font-bold">
                 FEATURED WORK
               </h2>
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold mt-1">
+              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold mt-1">
                 A SELECTION OF RECENT PRODUCTIONS.
               </div>
             </div>

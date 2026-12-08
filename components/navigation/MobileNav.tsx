@@ -91,9 +91,8 @@ export function MobileNav({ isOpen, onClose, returnFocusRef }: MobileNavProps) {
               href={link.href}
               onClick={onClose}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center justify-between py-4 text-headline-md font-headline-md uppercase tracking-tight transition-colors border-b border-[#262626] min-h-[44px] ${
-                isActive ? "text-primary" : "text-white hover:text-primary"
-              }`}
+              className={`flex items-center justify-between py-4 text-headline-md font-headline-md uppercase tracking-tight transition-colors border-b border-[#262626] min-h-[44px] ${isActive ? "text-primary-text" : "text-white hover:text-primary-text"
+                }`}
             >
               <span>{link.label}</span>
               <span className="text-paper-dim text-lg" aria-hidden="true">→</span>

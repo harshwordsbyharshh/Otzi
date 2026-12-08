@@ -102,7 +102,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
       <section className="w-full bg-black border-b border-[#262626] pt-12 md:pt-16 pb-12" aria-labelledby="project-title">
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 space-y-8">
           <div className="space-y-4">
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>PROJECT SPECIFICATION</span>
             </div>
@@ -206,7 +206,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
         const hasSummary = Boolean(project.summary?.trim());
         const hasDistinctContext = Boolean(
           project.context?.trim() &&
-            project.context.trim() !== project.summary?.trim()
+          project.context.trim() !== project.summary?.trim()
         );
         const hasExecution = Boolean(project.execution?.trim());
         const hasDeliverables = Boolean(
@@ -229,7 +229,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
                   <div className="lg:col-span-8 space-y-10">
                     {hasSummary && (
                       <div className="space-y-4">
-                        <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
+                        <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold block">
                           PROJECT SUMMARY
                         </span>
                         <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -243,9 +243,8 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
 
                     {hasDistinctContext && (
                       <div
-                        className={`space-y-3 ${
-                          hasSummary ? "border-t border-[#262626] pt-6" : ""
-                        }`}
+                        className={`space-y-3 ${hasSummary ? "border-t border-[#262626] pt-6" : ""
+                          }`}
                       >
                         <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
                           STRATEGIC CONTEXT
@@ -258,11 +257,10 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
 
                     {hasExecution && (
                       <div
-                        className={`space-y-3 ${
-                          hasSummary || hasDistinctContext
+                        className={`space-y-3 ${hasSummary || hasDistinctContext
                             ? "border-t border-[#262626] pt-6"
                             : ""
-                        }`}
+                          }`}
                       >
                         <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
                           TECHNICAL EXECUTION
@@ -310,7 +308,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
           <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 space-y-12">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-[#262626] pb-6 gap-4">
               <div>
-                <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary block mb-1 font-bold">
+                <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text block mb-1 font-bold">
                   ASSET BREAKDOWN
                 </span>
                 <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">

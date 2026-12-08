@@ -29,7 +29,7 @@ export default function AboutPage() {
       >
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="flex flex-col gap-6 md:gap-8">
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>ABOUT ÖTZI</span>
             </div>
@@ -60,7 +60,7 @@ export default function AboutPage() {
                   <div className="border border-[#262626] p-3 bg-surface-container-low flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-white font-bold uppercase">CLARITY</span>
-                      <span className="text-primary font-bold">01</span>
+                      <span className="text-primary-text font-bold">01</span>
                     </div>
                     <span className="text-paper-dim text-[11px] font-body-sm">
                       Every piece of work should have a clear purpose.
@@ -69,7 +69,7 @@ export default function AboutPage() {
                   <div className="border border-[#262626] p-3 bg-surface-container-low flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-white font-bold uppercase">CONSISTENCY</span>
-                      <span className="text-primary font-bold">02</span>
+                      <span className="text-primary-text font-bold">02</span>
                     </div>
                     <span className="text-paper-dim text-[11px] font-body-sm">
                       Strong brands are built through consistent execution.
@@ -78,7 +78,7 @@ export default function AboutPage() {
                   <div className="border border-[#262626] p-3 bg-surface-container-low flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-white font-bold uppercase">CRAFT</span>
-                      <span className="text-primary font-bold">03</span>
+                      <span className="text-primary-text font-bold">03</span>
                     </div>
                     <span className="text-paper-dim text-[11px] font-body-sm">
                       Details matter. We take the time to get them right.
@@ -87,7 +87,7 @@ export default function AboutPage() {
                   <div className="border border-[#262626] p-3 bg-surface-container-low flex flex-col gap-1">
                     <div className="flex items-center justify-between">
                       <span className="text-white font-bold uppercase">DIRECTION</span>
-                      <span className="text-primary font-bold">04</span>
+                      <span className="text-primary-text font-bold">04</span>
                     </div>
                     <span className="text-paper-dim text-[11px] font-body-sm">
                       Good creative starts with knowing where you&apos;re going.
@@ -106,7 +106,7 @@ export default function AboutPage() {
       <section className="w-full bg-black border-b border-[#262626] py-16 md:py-24" aria-label="How We Work">
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 space-y-12">
           <div className="border-b border-[#262626] pb-6">
-            <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block mb-1">
+            <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold block mb-1">
               PROCESS
             </span>
             <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -118,7 +118,7 @@ export default function AboutPage() {
             {/* Step 1 */}
             <div className="border border-[#262626] p-6 bg-surface-container-low flex flex-col justify-between min-h-[260px] space-y-6">
               <div className="space-y-3">
-                <span className="font-label-mono text-primary font-bold text-sm block">
+                <span className="font-label-mono text-primary-text font-bold text-sm block">
                   01 //
                 </span>
                 <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">
@@ -136,7 +136,7 @@ export default function AboutPage() {
             {/* Step 2 */}
             <div className="border border-[#262626] p-6 bg-surface-container-low flex flex-col justify-between min-h-[260px] space-y-6">
               <div className="space-y-3">
-                <span className="font-label-mono text-primary font-bold text-sm block">
+                <span className="font-label-mono text-primary-text font-bold text-sm block">
                   02 //
                 </span>
                 <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">
@@ -154,7 +154,7 @@ export default function AboutPage() {
             {/* Step 3 */}
             <div className="border border-[#262626] p-6 bg-surface-container-low flex flex-col justify-between min-h-[260px] space-y-6">
               <div className="space-y-3">
-                <span className="font-label-mono text-primary font-bold text-sm block">
+                <span className="font-label-mono text-primary-text font-bold text-sm block">
                   03 //
                 </span>
                 <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">

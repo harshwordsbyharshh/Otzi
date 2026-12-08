@@ -22,7 +22,7 @@ export function AlertBanner({
     variant === "error"
       ? tone === "tinted"
         ? "border border-primary bg-[#1f0d14] p-4 text-white text-sm font-label-mono"
-        : "border border-primary bg-black p-4 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
+        : "border border-primary bg-black p-4 text-primary-text font-label-mono text-xs uppercase tracking-wider leading-relaxed"
       : tone === "tinted"
         ? "border border-[#262626] bg-[#141414] p-4 text-white text-sm font-label-mono"
         : "border border-white/40 bg-black p-4 text-white font-label-mono text-xs uppercase tracking-wider leading-relaxed";
@@ -34,7 +34,7 @@ export function AlertBanner({
     >
       <span
         className={
-          variant === "status" && tone === "tinted" ? "text-primary font-bold" : undefined
+          variant === "status" && tone === "tinted" ? "text-primary-text font-bold" : undefined
         }
       >
         {message}
@@ -47,7 +47,7 @@ export function AlertBanner({
             dismissStyle === "text"
               ? "text-paper-dim hover:text-white uppercase text-xs cursor-pointer"
               : variant === "error"
-                ? "text-primary hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
+                ? "text-primary-text hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
                 : "text-white/60 hover:text-white transition-colors cursor-pointer text-sm font-bold px-2 py-0.5 select-none"
           }
           title="Dismiss"

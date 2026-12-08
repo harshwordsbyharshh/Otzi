@@ -17,7 +17,7 @@ function UnauthorizedBanner() {
     return (
       <div
         role="alert"
-        className="border border-primary bg-black p-4 mb-6 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
+        className="border border-primary bg-black p-4 mb-6 text-primary-text font-label-mono text-xs uppercase tracking-wider leading-relaxed"
       >
         RECOVERY ERROR: Password recovery link is invalid or has expired.
       </div>
@@ -28,7 +28,7 @@ function UnauthorizedBanner() {
     return (
       <div
         role="alert"
-        className="border border-primary bg-black p-4 mb-6 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
+        className="border border-primary bg-black p-4 mb-6 text-primary-text font-label-mono text-xs uppercase tracking-wider leading-relaxed"
       >
         ACCESS RESTRICTED: Your account does not have administrative permissions.
       </div>
@@ -129,7 +129,7 @@ function LoginForm() {
             className="h-7 w-auto object-contain"
           />
         </Link>
-        <div className="flex items-center gap-2 font-label-mono text-xs uppercase tracking-widest text-primary font-bold">
+        <div className="flex items-center gap-2 font-label-mono text-xs uppercase tracking-widest text-primary-text font-bold">
           <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
           <span>ADMINISTRATIVE PORTAL</span>
         </div>
@@ -150,7 +150,7 @@ function LoginForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="border border-primary bg-black p-4 mb-6 text-primary font-label-mono text-xs uppercase tracking-wider leading-relaxed"
+          className="border border-primary bg-black p-4 mb-6 text-primary-text font-label-mono text-xs uppercase tracking-wider leading-relaxed"
         >
           {errorMessage}
         </div>

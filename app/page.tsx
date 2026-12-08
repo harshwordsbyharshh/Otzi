@@ -69,7 +69,7 @@ export default async function HomePage() {
         <div className="relative z-10 max-w-[1680px] w-full mx-auto px-4 md:px-6 lg:px-10 pt-8 sm:pt-12 md:pt-16 lg:pt-24 pb-12 sm:pb-16 md:pb-20 lg:pb-24 animate-hero-content">
           <div className="flex flex-col gap-6 md:gap-8">
             {/* Header Accent Motif */}
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>ÖTZI</span>
             </div>
@@ -132,7 +132,7 @@ export default async function HomePage() {
               <h2 className="font-display-sm text-display-sm uppercase tracking-tight text-white m-0 font-bold">
                 SELECTED WORK.
               </h2>
-              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold mt-2">
+              <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold mt-2">
                 RECENT PRODUCTIONS.
               </div>
             </div>
@@ -158,7 +158,7 @@ export default async function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-[#262626] pb-6 gap-4">
             <div>
-              <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary block mb-2 font-bold">
+              <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text block mb-2 font-bold">
                 EXPERTISE
               </span>
               <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -175,7 +175,7 @@ export default async function HomePage() {
                 className="border border-[#262626] p-6 bg-surface-container-low flex flex-col justify-between hover:border-paper-dim transition-colors group min-h-[260px]"
               >
                 <div>
-                  <div className="font-label-mono text-label-mono text-primary uppercase tracking-widest font-bold mb-3">
+                  <div className="font-label-mono text-label-mono text-primary-text uppercase tracking-widest font-bold mb-3">
                     {d.number} {"//"}
                   </div>
                   <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight group-hover:text-primary transition-colors m-0 mb-3">
@@ -209,7 +209,7 @@ export default async function HomePage() {
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="flex flex-col gap-8 md:gap-12">
             {/* Tag */}
-            <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               MANIFESTO
             </div>
 

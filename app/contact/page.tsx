@@ -29,7 +29,7 @@ export default function ContactPage() {
       >
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="flex flex-col gap-6 md:gap-8">
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>START A PROJECT</span>
             </div>
@@ -73,7 +73,7 @@ export default function ContactPage() {
 
               {/* Direct Channels */}
               <div className="border border-[#262626] p-6 bg-surface-container-low space-y-4">
-                <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
+                <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold block">
                   FOLLOW ÖTZI
                 </span>
                 <div className="space-y-3 font-label-action text-label-action uppercase text-sm">

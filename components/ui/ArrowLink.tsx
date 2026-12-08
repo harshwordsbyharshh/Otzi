@@ -20,7 +20,7 @@ export function ArrowLink({
 }: ArrowLinkProps) {
   const colorMap = {
     white: "text-white hover:text-primary",
-    primary: "text-primary hover:text-white",
+    primary: "text-primary-text hover:text-white",
     dim: "text-paper-dim hover:text-white",
   };
 

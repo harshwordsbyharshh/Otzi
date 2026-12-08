@@ -33,7 +33,7 @@ export default function ServicesPage() {
       >
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
           <div className="flex flex-col gap-6 md:gap-8">
-            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>OUR SERVICES</span>
             </div>
@@ -72,7 +72,7 @@ export default function ServicesPage() {
                       className="group flex items-center justify-between border border-[#262626] p-3 bg-surface-container-low hover:border-paper-dim transition-colors"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-label-mono text-primary font-bold">{d.number}</span>
+                        <span className="font-label-mono text-primary-text font-bold">{d.number}</span>
                         <span className="font-label-action text-white uppercase tracking-wider group-hover:text-primary transition-colors">
                           {d.title}
                         </span>
@@ -103,14 +103,14 @@ export default function ServicesPage() {
               {/* Discipline Header Row */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div className="lg:col-span-4 space-y-3">
-                  <div className="font-label-mono text-headline-md font-extrabold text-primary">
+                  <div className="font-label-mono text-headline-md font-extrabold text-primary-text">
                     {discipline.number}
                   </div>
                   <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
                     {discipline.title}
                   </h2>
                   {discipline.subDescription && (
-                    <div className="font-label-mono text-xs uppercase tracking-widest text-primary font-bold">
+                    <div className="font-label-mono text-xs uppercase tracking-widest text-primary-text font-bold">
                       {discipline.subDescription}
                     </div>
                   )}
@@ -146,13 +146,13 @@ export default function ServicesPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                     {/* Services Included */}
                     <div className="border border-[#262626] p-5 bg-surface-container-low space-y-3">
-                      <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
+                      <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold block">
                         SERVICES
                       </span>
                       <ul className="space-y-2 p-0 m-0 list-none font-label-mono text-xs text-white uppercase tracking-wider">
                         {discipline.deliverables.map((item, dIdx) => (
                           <li key={dIdx} className="flex items-center gap-2">
-                            <span className="text-primary font-bold">+</span>
+                            <span className="text-primary-text font-bold">+</span>
                             <span>{item}</span>
                           </li>
                         ))}

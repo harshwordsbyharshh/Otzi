@@ -406,15 +406,14 @@ export function MediaFrame({
 
       {/* Top Meta Bar */}
       <div
-        className={`flex items-center justify-between z-10 pointer-events-none transition-opacity duration-200 ${
-          isPlaying && !controlsVisible ? "opacity-0" : "opacity-100"
-        }`}
+        className={`flex items-center justify-between z-10 pointer-events-none transition-opacity duration-200 ${isPlaying && !controlsVisible ? "opacity-0" : "opacity-100"
+          }`}
       >
         <span className="font-label-mono text-label-mono text-white bg-black/80 px-2 py-1 tracking-widest uppercase border border-[#262626]">
           {aspectRatio}
         </span>
         {slidesCount && (
-          <span className="font-label-mono text-label-mono text-primary bg-black/80 px-2 py-1 tracking-widest uppercase font-bold border border-[#262626]">
+          <span className="font-label-mono text-label-mono text-primary-text bg-black/80 px-2 py-1 tracking-widest uppercase font-bold border border-[#262626]">
             1/{slidesCount}
           </span>
         )}
@@ -438,7 +437,7 @@ export function MediaFrame({
         {isPlayableVideo && !isPlaying && (
           playbackError ? (
             <div className="pointer-events-auto bg-black/95 border border-[#333] p-4 flex flex-col items-center gap-2 max-w-[280px] text-center z-20 shadow-2xl">
-              <span className="font-label-mono text-[10px] text-primary uppercase tracking-widest font-bold">
+              <span className="font-label-mono text-[10px] text-primary-text uppercase tracking-widest font-bold">
                 {playbackError}
               </span>
               <span className="font-label-mono text-[9px] text-paper-dim uppercase tracking-wider leading-relaxed">
@@ -483,9 +482,8 @@ export function MediaFrame({
       {/* Bottom Controls Bar: Active during playback */}
       {isPlayableVideo && isPlaying && (
         <div
-          className={`absolute bottom-0 inset-x-0 bg-gradient-to-t from-black via-black/85 to-transparent p-3 pt-6 z-20 flex flex-col gap-2 transition-opacity duration-200 pointer-events-auto ${
-            controlsVisible ? "opacity-100" : "opacity-0 hover:opacity-100"
-          }`}
+          className={`absolute bottom-0 inset-x-0 bg-gradient-to-t from-black via-black/85 to-transparent p-3 pt-6 z-20 flex flex-col gap-2 transition-opacity duration-200 pointer-events-auto ${controlsVisible ? "opacity-100" : "opacity-0 hover:opacity-100"
+            }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Progress Timeline Scrubber */}
@@ -548,7 +546,7 @@ export function MediaFrame({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
                     </svg>
-                    <span className="text-primary font-bold">MUTED</span>
+                    <span className="text-primary-text font-bold">MUTED</span>
                   </>
                 ) : (
                   <>

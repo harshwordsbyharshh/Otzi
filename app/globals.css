@@ -13,6 +13,7 @@
   --color-line-hairline: #262626;
   --color-line-control: #6b6b6b;
   --color-primary: #c1122f;
+  --color-primary-text: #ef3b52;
   --color-primary-container: #c1122f;
   --color-on-primary: #ffffff;
 
@@ -101,6 +102,36 @@
     }
   }
 
+  .font-display-lg {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .font-display-lg {
+      font-size: 56px;
+      line-height: 56px;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  .font-display-sm {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 28px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .font-display-sm {
+      font-size: 36px;
+      line-height: 40px;
+      letter-spacing: -0.02em;
+    }
+  }
+
   .font-headline-lg {
     font-family: var(--font-space-grotesk), sans-serif;
     font-size: 32px;
@@ -109,7 +140,37 @@
     font-weight: 700;
   }
   @media (min-width: 768px) {
-    .font-headline-lg {
+    .font-display-lg {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .font-display-lg {
+      font-size: 56px;
+      line-height: 56px;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  .font-display-sm {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-size: 28px;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .font-display-sm {
+      font-size: 36px;
+      line-height: 40px;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  .font-headline-lg {
       font-size: 56px;
       line-height: 58px;
       letter-spacing: -0.03em;

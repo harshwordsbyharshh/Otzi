@@ -28,7 +28,7 @@ export function StartProjectCta({
       <section className={sectionClassName} aria-label={ariaLabel}>
         <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 border border-[#262626] p-8 md:p-12 bg-surface-container-low">
           <div className="space-y-2 max-w-2xl">
-            <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
+            <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold block">
               START A PROJECT
             </span>
             <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -51,7 +51,7 @@ export function StartProjectCta({
       <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold flex items-center gap-2">
+            <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold flex items-center gap-2">
               <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
               <span>START A PROJECT</span>
             </div>

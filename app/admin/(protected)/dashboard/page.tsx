@@ -54,7 +54,7 @@ export default async function AdminDashboardPage() {
       {/* Top Header Bar */}
       <div className="border-b border-[#262626] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold mb-3">
+          <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold mb-3">
             <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
             <span>ÖTZI ADMIN CONSOLE</span>
           </div>
@@ -78,7 +78,7 @@ export default async function AdminDashboardPage() {
       <div className="border border-[#262626] p-6 md:p-8 bg-surface-container-low flex flex-col gap-6">
         <div className="border-b border-[#262626] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="font-label-mono text-xs uppercase tracking-widest text-primary font-bold block mb-1">
+            <span className="font-label-mono text-xs uppercase tracking-widest text-primary-text font-bold block mb-1">
               PORTFOLIO ARCHIVE &amp; CLIENT INQUIRIES
             </span>
             <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -117,7 +117,7 @@ export default async function AdminDashboardPage() {
             <span className="font-label-mono text-[10px] text-paper-dim uppercase tracking-wider block mb-1 group-hover:text-primary transition-colors">
               NEW LEADS
             </span>
-            <span className="font-display-lg text-display-lg text-primary font-bold block leading-none">
+            <span className="font-display-lg text-display-lg text-primary-text font-bold block leading-none">
               {newLeads}
             </span>
           </Link>
@@ -161,7 +161,7 @@ export default async function AdminDashboardPage() {
             <div className="text-white font-bold font-label-action text-sm truncate">
               {user.email}
             </div>
-            <div className="font-label-mono text-[11px] text-primary uppercase tracking-wider mt-1">
+            <div className="font-label-mono text-[11px] text-primary-text uppercase tracking-wider mt-1">
               ROLE: {role ? role.toUpperCase() : "UNASSIGNED"}
             </div>
           </div>
@@ -198,7 +198,7 @@ export default async function AdminDashboardPage() {
 
       {/* Operator Scope Notice */}
       <div className="border border-[#262626] p-6 bg-surface-container-lowest max-w-3xl">
-        <div className="font-label-mono text-xs text-primary font-bold uppercase tracking-widest mb-2">
+        <div className="font-label-mono text-xs text-primary-text font-bold uppercase tracking-widest mb-2">
           AUTHENTICATED OPERATOR AREA
         </div>
         <p className="font-body-md text-sm text-paper-dim m-0 leading-relaxed">

@@ -22,7 +22,7 @@ export function ProjectGrid({
   if (projects.length === 0) {
     return (
       <div className="border border-[#262626] p-12 md:p-16 bg-surface-container-low text-center flex flex-col items-center justify-center gap-3">
-        <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+        <div className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
           {emptyHeading}
         </div>
         <p className="font-body-md text-paper-dim m-0 max-w-xl leading-relaxed">

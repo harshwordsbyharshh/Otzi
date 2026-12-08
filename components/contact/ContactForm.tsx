@@ -99,7 +99,7 @@ export function ContactForm() {
     <div className="border border-[#262626] p-6 md:p-10 bg-surface-container-low">
       {submitted ? (
         <div role="alert" className="py-12 flex flex-col items-start gap-4">
-          <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+          <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary-text font-bold">
             INQUIRY RECEIVED
           </span>
           <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
@@ -148,7 +148,7 @@ export function ContactForm() {
               role="alert"
               className="border border-primary bg-[#1f0d14] p-4 flex items-center gap-3 text-white text-sm font-label-mono"
             >
-              <span className="text-primary font-bold" aria-hidden="true">!</span>
+              <span className="text-primary-text font-bold" aria-hidden="true">!</span>
               <span>{errorMessage}</span>
             </div>
           )}
@@ -159,7 +159,7 @@ export function ContactForm() {
                 htmlFor="name"
                 className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
               >
-                FULL NAME <span className="text-primary">*</span>
+                FULL NAME <span className="text-primary-text">*</span>
               </label>
               <input
                 id="name"
@@ -179,7 +179,7 @@ export function ContactForm() {
                 className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors min-h-[44px]"
               />
               {fieldErrors.full_name && (
-                <p id="name-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+                <p id="name-error" role="alert" className="font-label-mono text-xs text-primary-text m-0">
                   {fieldErrors.full_name}
                 </p>
               )}
@@ -209,7 +209,7 @@ export function ContactForm() {
               htmlFor="email"
               className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
             >
-              EMAIL ADDRESS <span className="text-primary">*</span>
+              EMAIL ADDRESS <span className="text-primary-text">*</span>
             </label>
             <input
               id="email"
@@ -229,7 +229,7 @@ export function ContactForm() {
               className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors min-h-[44px]"
             />
             {fieldErrors.email && (
-              <p id="email-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+              <p id="email-error" role="alert" className="font-label-mono text-xs text-primary-text m-0">
                 {fieldErrors.email}
               </p>
             )}
@@ -248,18 +248,16 @@ export function ContactForm() {
                     type="button"
                     onClick={() => handleDisciplineToggle(d)}
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-3 p-3 border transition-colors text-left select-none cursor-pointer min-h-[44px] ${
-                      isSelected
+                    className={`flex items-center gap-3 p-3 border transition-colors text-left select-none cursor-pointer min-h-[44px] ${isSelected
                         ? "border-primary bg-surface-container-high text-white"
                         : "border-[#262626] bg-black text-paper-dim hover:border-paper-dim hover:text-white"
-                    }`}
+                      }`}
                   >
                     <span
-                      className={`w-3.5 h-3.5 border flex items-center justify-center transition-colors ${
-                        isSelected
+                      className={`w-3.5 h-3.5 border flex items-center justify-center transition-colors ${isSelected
                           ? "border-primary bg-primary text-white"
                           : "border-[#6b6b6b] bg-transparent"
-                      }`}
+                        }`}
                       aria-hidden="true"
                     >
                       {isSelected && "✓"}
@@ -278,7 +276,7 @@ export function ContactForm() {
               htmlFor="details"
               className="font-label-mono text-label-mono uppercase tracking-wider text-paper-dim block"
             >
-              PROJECT DETAILS <span className="text-primary">*</span>
+              PROJECT DETAILS <span className="text-primary-text">*</span>
             </label>
             <p id="details-hint" className="font-body-sm text-xs text-paper-dim m-0">
               Tell us a little about your project, what you need, and any relevant timeline.
@@ -301,7 +299,7 @@ export function ContactForm() {
               className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors resize-y"
             />
             {fieldErrors.details && (
-              <p id="details-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+              <p id="details-error" role="alert" className="font-label-mono text-xs text-primary-text m-0">
                 {fieldErrors.details}
               </p>
             )}
