@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { ArrowLink } from "@/components/ui/ArrowLink";
@@ -6,7 +7,28 @@ import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
 import { disciplinesData } from "@/lib/data/homepage";
 import { getPublishedProjects } from "@/lib/supabase/projects";
+import { DEFAULT_OG_IMAGE_PATH } from "@/lib/site";
 import { SelectedProject } from "@/types/homepage";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "ÖTZI — Social Media Management & Creative Production",
+    description:
+      "ÖTZI builds and manages the digital presence brands need — social media management, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
+    url: "/",
+    images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "ÖTZI Agency" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ÖTZI — Social Media Management & Creative Production",
+    description:
+      "ÖTZI builds and manages the digital presence brands need — social media management, creative production, paid campaigns, SEO, Google Business Profile, and AI-powered systems.",
+    images: [DEFAULT_OG_IMAGE_PATH],
+  },
+};
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

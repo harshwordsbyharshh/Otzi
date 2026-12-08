@@ -1,6 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
+import { buildBreadcrumbSchema } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
   title: "START A PROJECT — Let's Work Together",
@@ -14,12 +17,26 @@ export const metadata: Metadata = {
     description:
       "Tell us what you're looking to build, improve, or manage. We'll review your inquiry and get back to you directly.",
     url: "/contact",
+    images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "Contact ÖTZI" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "START A PROJECT — Let's Work Together | ÖTZI",
+    description:
+      "Tell us what you're looking to build, improve, or manage. We'll review your inquiry and get back to you directly.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
 
 export default function ContactPage() {
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">
+      <JsonLd
+        data={buildBreadcrumbSchema(getSiteUrl(), [
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
       {/* ====================================================================
           1. CONTACT HERO
           ==================================================================== */}

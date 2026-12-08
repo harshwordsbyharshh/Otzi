@@ -9,6 +9,12 @@ import {
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
+import {
+  buildBreadcrumbSchema,
+  buildCreativeWorkSchema,
+} from "@/lib/seo/structuredData";
 
 interface WorkDetailPageProps {
   params: Promise<{
@@ -51,6 +57,13 @@ export async function generateMetadata({
       title: `${title} | ÖTZI`,
       description,
       url: `/work/${slug}`,
+      images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: `${project.title} — ÖTZI` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ÖTZI`,
+      description,
+      images: [DEFAULT_OG_IMAGE_PATH],
     },
   };
 }
@@ -80,8 +93,18 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
       ? allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length]
       : null;
 
+  const siteUrl = getSiteUrl();
+
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">
+      <JsonLd
+        data={buildBreadcrumbSchema(siteUrl, [
+          { name: "Home", path: "/" },
+          { name: "Work", path: "/work" },
+          { name: project.title, path: `/work/${project.slug}` },
+        ])}
+      />
+      <JsonLd data={buildCreativeWorkSchema(siteUrl, project)} />
       {/* ====================================================================
           1. TOP NAVIGATION / BREADCRUMB
           ==================================================================== */}

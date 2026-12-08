@@ -3,6 +3,12 @@ import type { Metadata } from "next";
 import { getAllDisciplines } from "@/lib/data/homepage";
 import { Button } from "@/components/ui/Button";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
+import {
+  buildBreadcrumbSchema,
+  buildServicesCatalogSchema,
+} from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
   title: "SERVICES — Five Core Disciplines",
@@ -16,14 +22,30 @@ export const metadata: Metadata = {
     description:
       "Explore ÖTZI's five core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, and SEO Management.",
     url: "/services",
+    images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "ÖTZI Services" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SERVICES — Five Core Disciplines | ÖTZI",
+    description:
+      "Explore ÖTZI's five core disciplines: Social Media Management & Marketing, AI Agents, Paid Ad Management, Google Business Profile Management, and SEO Management.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
 
 export default function ServicesPage() {
   const disciplines = getAllDisciplines();
+  const siteUrl = getSiteUrl();
 
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">
+      <JsonLd
+        data={buildBreadcrumbSchema(siteUrl, [
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ])}
+      />
+      <JsonLd data={buildServicesCatalogSchema(siteUrl, disciplines)} />
       {/* ====================================================================
           1. PAGE HERO
           ==================================================================== */}

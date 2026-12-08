@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import { getPublishedProjects } from "@/lib/supabase/projects";
 import { ProjectGrid } from "@/components/portfolio/ProjectGrid";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
+import { buildBreadcrumbSchema } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
   title: "WORK — Selected Productions & Media Suites",
@@ -16,6 +19,14 @@ export const metadata: Metadata = {
     description:
       "Explore ÖTZI's portfolio of social media management and creative productions spanning vertical reels, editorial carousels, square still assets, and widescreen narrative cuts.",
     url: "/work",
+    images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "ÖTZI Selected Work" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WORK — Selected Productions & Media Suites | ÖTZI",
+    description:
+      "Explore ÖTZI's portfolio of social media management and creative productions spanning vertical reels, editorial carousels, square still assets, and widescreen narrative cuts.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
 
@@ -27,6 +38,12 @@ export default async function WorkIndexPage() {
 
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">
+      <JsonLd
+        data={buildBreadcrumbSchema(getSiteUrl(), [
+          { name: "Home", path: "/" },
+          { name: "Work", path: "/work" },
+        ])}
+      />
       {/* ====================================================================
           1. PAGE HEADER
           ==================================================================== */}

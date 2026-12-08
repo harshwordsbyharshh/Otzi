@@ -3,7 +3,16 @@ import { Space_Grotesk, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
-import { getSiteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGE_PATH,
+  getSiteUrl,
+  isPreviewDeployment,
+} from "@/lib/site";
+import {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo/structuredData";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -18,32 +27,21 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 const siteUrl = getSiteUrl();
+const isPreview = isPreviewDeployment();
 
-/*
- * JSON-LD Structured Data
- * Added for SEO and AI/search engine visibility.
- */
-const jsonLd = {
+const rootGraphSchema = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${siteUrl}/#organization`,
-      name: "ÖTZI",
-      url: siteUrl,
-      description:
-        "ÖTZI is a social media management and creative production agency. We provide strategic direction, content creation, and multi-format campaign execution for brands.",
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      name: "ÖTZI",
-      url: siteUrl,
-      description: "ÖTZI — Social Media Management & Creative Production",
-      publisher: {
-        "@id": `${siteUrl}/#organization`,
-      },
-    },
+    (() => {
+      const org = { ...buildOrganizationSchema(siteUrl) };
+      delete (org as { "@context"?: string })["@context"];
+      return org;
+    })(),
+    (() => {
+      const site = { ...buildWebSiteSchema(siteUrl) };
+      delete (site as { "@context"?: string })["@context"];
+      return site;
+    })(),
   ],
 };
 
@@ -70,26 +68,38 @@ export const metadata: Metadata = {
     locale: "en_US",
     type: "website",
     url: siteUrl,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE_PATH,
+        alt: "ÖTZI — Social Media Management & Creative Production",
+      },
+    ],
   },
 
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "ÖTZI — Social Media Management & Creative Production",
     description:
       "ÖTZI is a social media management and creative production agency. We provide strategic direction, content creation, and multi-format campaign execution for brands.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: isPreview
+    ? {
+        index: false,
+        follow: false,
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        },
+      },
 
   icons: {
     icon: "/favicon.ico",
@@ -114,12 +124,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-black text-white selection:bg-primary selection:text-white font-body-md text-body-md overflow-x-hidden max-w-full">
         {/* JSON-LD Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
+        <JsonLd data={rootGraphSchema} />
 
         <a
           href="#main-content"

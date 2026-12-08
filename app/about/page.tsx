@@ -1,6 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { StartProjectCta } from "@/components/sections/StartProjectCta";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
+import { buildBreadcrumbSchema } from "@/lib/seo/structuredData";
 
 export const metadata: Metadata = {
   title: "ABOUT — Agency Philosophy & Craft Standards",
@@ -14,12 +17,26 @@ export const metadata: Metadata = {
     description:
       "ÖTZI is a social media management and creative production agency helping brands build a stronger presence across digital platforms through thoughtful direction, consistent execution, and creative production.",
     url: "/about",
+    images: [{ url: DEFAULT_OG_IMAGE_PATH, alt: "About ÖTZI" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ABOUT — Agency Philosophy & Craft Standards | ÖTZI",
+    description:
+      "ÖTZI is a social media management and creative production agency helping brands build a stronger presence across digital platforms through thoughtful direction, consistent execution, and creative production.",
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
 };
 
 export default function AboutPage() {
   return (
     <div className="flex flex-col w-full bg-black min-h-screen">
+      <JsonLd
+        data={buildBreadcrumbSchema(getSiteUrl(), [
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       {/* ====================================================================
           1. ABOUT HERO & MANIFESTO
           ==================================================================== */}
