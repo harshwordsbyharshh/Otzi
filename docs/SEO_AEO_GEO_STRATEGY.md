@@ -32,9 +32,10 @@ This document separates **implemented technical foundations** (live in Step 6) f
 
 ### B. AEO (Answer Engine Optimization) Content & FAQ Proposals
 *(Not published live — requires owner copy review before adding to `/services` or `/about`)*
-1. **What does ÖTZI do?** ÖTZI is a creative marketing and AI automation agency managing social media production, paid advertising, Google Business Profile optimization, SEO, and AI workflow agents.
-2. **Which industries does ÖTZI serve?** Focused capabilities in healthcare (hospitals, doctors, dental clinics), real estate, and jewellery alongside broader brand engagements.
-3. **How do businesses start a project?** Via `/contact` (or `otzimagency@gmail.com`) specifying service disciplines and project timeline.
+1. **What does ÖTZI do?** ÖTZI is a creative marketing, custom web development, and AI automation agency managing social media production, custom client websites, paid advertising, Google Business Profile optimization, SEO, and AI workflow agents.
+2. **Does ÖTZI build custom websites?** Yes — ÖTZI designs and develops custom websites tailored to individual client requirements alongside digital marketing and AI systems.
+3. **Which industries does ÖTZI serve?** Focused capabilities in healthcare (hospitals, doctors, dental clinics), real estate, and jewellery alongside broader brand engagements.
+4. **How do businesses start a project?** Via `/contact` (or `otzimagency@gmail.com`) specifying service disciplines and project timeline.
 - *Note:* Do not add `FAQPage` schema solely to pursue rich results; prioritize clear visible headings and concise factual paragraphs first.
 
 ### C. GEO (Generative Engine Optimization) Policy
@@ -58,6 +59,14 @@ This document separates **implemented technical foundations** (live in Step 6) f
 | `/services/paid-advertising` | **Proposed** | Commercial | Meta Ads, Google Ads & X Ads campaign management |
 | `/services/google-business-profile` | **Proposed** | Commercial / Local | Local discovery, GBP profile optimization & review workflows |
 | `/services/seo` | **Proposed** | Commercial | Technical SEO, on-page optimization & search intent strategy |
+| `/services/web-development` | **Proposed** | Commercial | Custom website design and web development tailored to individual client requirements |
+
+### D.1 Custom Web Development Integration Proposal (Pending Owner Approval)
+- **Current gap:** `Custom Web Development` is a confirmed core service, but does not yet appear in `lib/data/homepage.ts` (`disciplinesData` 01–05), `types/lead.ts` (`ALLOWED_DISCIPLINES`), `/`, `/services`, `/contact`, or `OfferCatalog` JSON-LD.
+- **Proposed integration (once approved):**
+  1. Add discipline `06. CUSTOM WEB DEVELOPMENT` (`"Custom-designed and engineered websites built to individual client requirements."`) to `lib/data/homepage.ts`.
+  2. Add `"Custom Web Development"` to `ALLOWED_DISCIPLINES` in `types/lead.ts` (automatically updating `ContactForm` options, `sanitizeDisciplines` validation, and admin lead badges).
+  3. Include `06. CUSTOM WEB DEVELOPMENT` in `OfferCatalog` JSON-LD only after visible copy is live on `/` and `/services`.
 
 ### E. Internal Linking Recommendations (Design-Preserving)
 - Link service cards on `/` (`disciplinesData`) directly to `/services#discipline-01`..`05` anchors.

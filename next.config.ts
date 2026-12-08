@@ -27,6 +27,9 @@ const baseSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["cloudinary"],
+  images: {
+    qualities: [75, 80],
+  },
   async headers() {
     return [
       {
