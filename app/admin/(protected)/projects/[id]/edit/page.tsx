@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { ProjectForm } from "../../ProjectForm";
 import { ProjectRecord } from "@/types/project";
 
@@ -37,7 +38,7 @@ export async function generateMetadata({
 
 export default async function EditProjectPage({ params }: EditProjectPageProps) {
   const { id } = await params;
-  const supabase = await createClient();
+  const { supabase, role } = await verifyAdminAuth();
 
   const { data: project, error } = await supabase
     .from("projects")
@@ -94,7 +95,7 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
       </div>
 
       {/* Edit Form */}
-      <ProjectForm mode="edit" project={typedProject} />
+      <ProjectForm mode="edit" project={typedProject} canDelete={role === "admin"} />
     </div>
   );
 }

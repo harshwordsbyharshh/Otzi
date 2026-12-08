@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { LeadsListClient } from "./LeadsListClient";
 import { LeadRecord } from "@/types/lead";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLeadsPage() {
-  const supabase = await createClient();
+  const { supabase, role } = await verifyAdminAuth();
 
   const { data: leads, error } = await supabase
     .from("leads")
@@ -54,7 +54,7 @@ export default async function AdminLeadsPage() {
       </div>
 
       {/* Main Interactive Leads Manager */}
-      <LeadsListClient initialLeads={safeLeads} />
+      <LeadsListClient initialLeads={safeLeads} canDelete={role === "admin"} />
     </div>
   );
 }

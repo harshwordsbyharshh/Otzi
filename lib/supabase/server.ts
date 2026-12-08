@@ -1,3 +1,4 @@
+import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { formatSupabaseUrl, getSupabasePublicConfig } from "./config.ts";
@@ -47,11 +48,15 @@ export function createServiceRoleClient() {
 
   try {
     return createServerClient(supabaseUrl, serviceKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
       cookies: {
         getAll() {
           return [];
         },
-        setAll() {},
+        setAll() { },
       },
     });
   } catch (err) {
@@ -78,7 +83,7 @@ export function createPublicClient() {
         getAll() {
           return [];
         },
-        setAll() {},
+        setAll() { },
       },
     });
   } catch (err) {

@@ -15,9 +15,13 @@ import { FeaturedReelsManager } from "./FeaturedReelsManager";
 
 interface ProjectListClientProps {
   initialProjects: ProjectRecord[];
+  canDelete?: boolean;
 }
 
-export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
+export function ProjectListClient({
+  initialProjects,
+  canDelete = true,
+}: ProjectListClientProps) {
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects);
   const [filter, setFilter] = useState<ProjectFilterStatus>("all");
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -401,16 +405,18 @@ export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
                         EDIT →
                       </Link>
 
-                      {/* Delete Trigger */}
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(p.id)}
-                        className="font-label-mono text-[11px] text-[#777] hover:text-primary uppercase tracking-wider transition-colors cursor-pointer py-1 px-1"
-                        title="Delete project"
-                        aria-label="Delete project"
-                      >
-                        ✕
-                      </button>
+                      {/* Delete Trigger (Admin only) */}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(p.id)}
+                          className="font-label-mono text-[11px] text-[#777] hover:text-primary uppercase tracking-wider transition-colors cursor-pointer py-1 px-1"
+                          title="Delete project"
+                          aria-label="Delete project"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </>
                   )}
                 </div>

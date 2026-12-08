@@ -420,7 +420,7 @@ export async function deleteProjectAction(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { supabase } = await verifyAdminAuth();
+    const { supabase } = await verifyAdminAuth({ requiredRole: "admin" });
 
     if (!isValidUuid(id)) {
       return { success: false, error: "Invalid project identifier." };
@@ -485,11 +485,12 @@ export async function deleteProjectAction(
       }
     }
 
-    // 2. Delete project record
-    const { error: projectDeleteError } = await supabase
+    // 2. Delete project record and verify at least one row was removed
+    const { data: deletedProject, error: projectDeleteError } = await supabase
       .from("projects")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
     if (projectDeleteError) {
       console.error("[deleteProjectAction] Failed to delete project row:", {
@@ -500,6 +501,13 @@ export async function deleteProjectAction(
         success: false,
         error:
           "Project deletion partially failed: Media assets and media database records were purged, but the project record could not be deleted.",
+      };
+    }
+
+    if (!deletedProject || deletedProject.length === 0) {
+      return {
+        success: false,
+        error: "Project record could not be deleted or was not found.",
       };
     }
 

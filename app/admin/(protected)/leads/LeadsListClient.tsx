@@ -7,9 +7,10 @@ import { AlertBanner } from "@/components/ui/AlertBanner";
 
 interface LeadsListClientProps {
   initialLeads: LeadRecord[];
+  canDelete?: boolean;
 }
 
-export function LeadsListClient({ initialLeads }: LeadsListClientProps) {
+export function LeadsListClient({ initialLeads, canDelete = true }: LeadsListClientProps) {
   const [leads, setLeads] = useState<LeadRecord[]>(initialLeads);
   const [filter, setFilter] = useState<LeadFilterStatus>("all");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -273,7 +274,8 @@ export function LeadsListClient({ initialLeads }: LeadsListClientProps) {
                     ))}
                   </div>
 
-                  {/* Delete Action with 2-step confirmation */}
+                  {/* Delete Action with 2-step confirmation (Admin only) */}
+                  {canDelete && (
                   <div className="flex items-center gap-2">
                     {isConfirming ? (
                       <div className="flex items-center gap-2">
@@ -307,6 +309,7 @@ export function LeadsListClient({ initialLeads }: LeadsListClientProps) {
                       </button>
                     )}
                   </div>
+                  )}
                 </div>
               </div>
             );

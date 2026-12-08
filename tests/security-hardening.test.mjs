@@ -291,3 +291,114 @@ test("detectMediaMimeFromBytes: detects valid signatures and rejects spoofed HTM
   assert.equal(detectMediaMimeFromBytes(spoofedHtml), null);
   assert.equal(detectMediaMimeFromBytes(new Uint8Array([0xff, 0xd8])), null);
 });
+
+test("processLeadSubmission: fails closed when server-only service-role client is unavailable", async () => {
+  const res = await processLeadSubmission(
+    {
+      full_name: "Fail Closed Test",
+      email: "failclosed@example.com",
+      disciplines: ["Custom Web Development"],
+      details: "Testing missing service role client fails safely without anon fallback.",
+    },
+    {
+      getClient: () => null,
+      getHeaders: async () => new Headers(),
+      rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 10 }),
+    }
+  );
+  assert.equal(res.success, false);
+  assert.match(res.error || "", /Unable to record your enquiry/i);
+});
+
+test("client components never import createServiceRoleClient or reference SUPABASE_SERVICE_ROLE_KEY", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = process.cwd();
+  const scanDirs = ["app", "components"].map((d) => path.join(root, d));
+
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full, out);
+      else if (/\.(ts|tsx|js|jsx|mjs)$/.test(entry.name)) out.push(full);
+    }
+    return out;
+  }
+
+  for (const dir of scanDirs) {
+    for (const file of walk(dir)) {
+      const src = fs.readFileSync(file, "utf8");
+      const isClient = /^\s*["']use client["']/.test(src);
+      if (isClient) {
+        assert.equal(
+          src.includes("createServiceRoleClient"),
+          false,
+          `Client component must not import createServiceRoleClient: ${file}`
+        );
+        assert.equal(
+          src.includes("SUPABASE_SERVICE_ROLE_KEY"),
+          false,
+          `Client component must not reference SUPABASE_SERVICE_ROLE_KEY: ${file}`
+        );
+      }
+    }
+  }
+});
+
+test("verifyAdminAuth: enforces requiredRole='admin' while allowing editor for staff", async () => {
+  const makeRoleClient = (role) => async () => ({
+    auth: {
+      getUser: async () => ({ data: { user: { id: "user-1" } } }),
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          single: async () => ({ data: { role }, error: null }),
+        }),
+      }),
+    }),
+  });
+
+  const editorStaff = await verifyAdminAuth({ getClient: makeRoleClient("editor") });
+  assert.equal(editorStaff.role, "editor");
+
+  await assert.rejects(
+    () => verifyAdminAuth({ getClient: makeRoleClient("editor"), requiredRole: "admin" }),
+    /UNAUTHORIZED: Administrator permissions required/
+  );
+
+  const adminOk = await verifyAdminAuth({
+    getClient: makeRoleClient("admin"),
+    requiredRole: "admin",
+  });
+  assert.equal(adminOk.role, "admin");
+});
+
+test("deleteProjectAction and deleteLeadAction enforce admin role before storage purge and reject zero-row deletes", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = process.cwd();
+
+  const projectActionsSrc = fs.readFileSync(
+    path.join(root, "app", "admin", "(protected)", "projects", "actions.ts"),
+    "utf8"
+  );
+  const leadActionsSrc = fs.readFileSync(
+    path.join(root, "app", "admin", "(protected)", "leads", "actions.ts"),
+    "utf8"
+  );
+
+  // Admin check must occur before purgeProjectMediaStorage inside deleteProjectAction
+  const deleteStart = projectActionsSrc.indexOf("export async function deleteProjectAction");
+  const deleteBody = projectActionsSrc.slice(deleteStart);
+  const authIdx = deleteBody.indexOf('verifyAdminAuth({ requiredRole: "admin" })');
+  const purgeIdx = deleteBody.indexOf("purgeProjectMediaStorage");
+  assert.ok(authIdx !== -1, "deleteProjectAction must enforce requiredRole: 'admin'");
+  assert.ok(purgeIdx !== -1 && authIdx < purgeIdx, "admin role check must precede storage purge");
+  assert.match(deleteBody, /\.select\(["']id["']\)/, "deleteProjectAction must verify deleted row count");
+  assert.match(deleteBody, /deletedProject\.length === 0/, "deleteProjectAction must reject zero-row deletes");
+
+  assert.match(leadActionsSrc, /verifyAdminAuth\(\{\s*requiredRole:\s*["']admin["']\s*\}\)/);
+  assert.match(leadActionsSrc, /deletedLead\.length === 0/, "deleteLeadAction must reject zero-row deletes");
+});

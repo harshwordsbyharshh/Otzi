@@ -48,16 +48,17 @@ export async function deleteLeadAction(
   id: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { supabase } = await verifyAdminAuth();
+    const { supabase } = await verifyAdminAuth({ requiredRole: "admin" });
 
     if (!isValidUuid(id)) {
       return { success: false, error: "Valid lead identifier is required." };
     }
 
-    const { error } = await supabase
+    const { data: deletedLead, error } = await supabase
       .from("leads")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("id");
 
     if (error) {
       console.error("[deleteLeadAction] Failed to delete lead:", {
@@ -65,6 +66,13 @@ export async function deleteLeadAction(
         code: (error as { code?: string }).code || "unknown",
       });
       return { success: false, error: "Unable to delete lead record." };
+    }
+
+    if (!deletedLead || deletedLead.length === 0) {
+      return {
+        success: false,
+        error: "Lead record could not be deleted or was not found.",
+      };
     }
 
     revalidatePath("/admin/leads");

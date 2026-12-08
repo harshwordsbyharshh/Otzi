@@ -1,10 +1,10 @@
-import type { createPublicClient as CreatePublicClientFn } from "../supabase/server.ts";
+import type { createServiceRoleClient as CreateServiceRoleClientFn } from "../supabase/server.ts";
 import type { LeadInput, LeadActionResult } from "../../types/lead.ts";
 import { isValidEmail, sanitizeDisciplines } from "../security/validation.ts";
 import { contactRateLimiter, BoundedRateLimiter } from "../security/rateLimit.ts";
 
 export interface SubmitLeadDeps {
-  getClient?: () => ReturnType<typeof CreatePublicClientFn>;
+  getClient?: () => ReturnType<typeof CreateServiceRoleClientFn>;
   getHeaders?: () => Promise<Headers>;
   rateLimiter?: BoundedRateLimiter;
 }
@@ -107,11 +107,12 @@ export async function processLeadSubmission(
       }
     }
 
-    // 6. Insert via cookie-free anon public client (respecting existing leads RLS)
+    // 6. Insert strictly via server-only service-role client (never anon fallback)
     const getClientFn =
-      deps.getClient ?? (await import("../supabase/server.ts")).createPublicClient;
+      deps.getClient ?? (await import("../supabase/server.ts")).createServiceRoleClient;
     const supabase = getClientFn();
     if (!supabase) {
+      console.error("[submitLeadAction] Server lead client unavailable (missing SUPABASE_SERVICE_ROLE_KEY).");
       return {
         success: false,
         error:

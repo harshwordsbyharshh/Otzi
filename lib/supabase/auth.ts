@@ -1,8 +1,21 @@
 import type { createClient as CreateClientFn } from "./server.ts";
 
-export async function verifyAdminAuth(getClient?: typeof CreateClientFn) {
+export interface VerifyAdminAuthOptions {
+  getClient?: typeof CreateClientFn;
+  requiredRole?: "admin" | "staff";
+}
+
+export async function verifyAdminAuth(
+  optionsOrGetClient?: typeof CreateClientFn | VerifyAdminAuthOptions
+) {
+  const options: VerifyAdminAuthOptions =
+    typeof optionsOrGetClient === "function"
+      ? { getClient: optionsOrGetClient }
+      : optionsOrGetClient || {};
+  const requiredRole = options.requiredRole ?? "staff";
+
   const resolveClient =
-    getClient ?? (await import("./server.ts")).createClient;
+    options.getClient ?? (await import("./server.ts")).createClient;
   const supabase = await resolveClient();
   const {
     data: { user },
@@ -26,5 +39,9 @@ export async function verifyAdminAuth(getClient?: typeof CreateClientFn) {
     throw new Error("UNAUTHORIZED: Insufficient permissions.");
   }
 
-  return { supabase, user, role: profile.role as string };
+  if (requiredRole === "admin" && profile.role !== "admin") {
+    throw new Error("UNAUTHORIZED: Administrator permissions required.");
+  }
+
+  return { supabase, user, role: profile.role as "admin" | "editor" };
 }

@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { ProjectListClient } from "./ProjectListClient";
 import { ProjectRecord } from "@/types/project";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminProjectsPage() {
-  const supabase = await createClient();
+  const { supabase, role } = await verifyAdminAuth();
 
   const { data: projects, error } = await supabase
     .from("projects")
@@ -54,7 +54,7 @@ export default async function AdminProjectsPage() {
       </div>
 
       {/* Main Interactive Project Manager */}
-      <ProjectListClient initialProjects={safeProjects} />
+      <ProjectListClient initialProjects={safeProjects} canDelete={role === "admin"} />
     </div>
   );
 }

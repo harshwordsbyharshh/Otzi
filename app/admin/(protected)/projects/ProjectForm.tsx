@@ -22,6 +22,7 @@ import {
 interface ProjectFormProps {
   project?: ProjectRecord;
   mode: "create" | "edit";
+  canDelete?: boolean;
 }
 
 function generateSafeSlug(text: string): string {
@@ -47,7 +48,7 @@ const DISCIPLINES = [
   "CREATIVE DIRECTION",
 ];
 
-export function ProjectForm({ project, mode }: ProjectFormProps) {
+export function ProjectForm({ project, mode, canDelete = true }: ProjectFormProps) {
   const router = useRouter();
 
   const initial = normalizeProjectInitialState(project);
@@ -555,7 +556,7 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
             </Link>
           </div>
 
-          {mode === "edit" && !showDeleteConfirm && (
+          {mode === "edit" && canDelete && !showDeleteConfirm && (
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
@@ -567,7 +568,7 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
         </div>
 
         {/* Delete Confirmation Dialogue */}
-        {mode === "edit" && showDeleteConfirm && (
+        {mode === "edit" && canDelete && showDeleteConfirm && (
           <div
             role="alertdialog"
             className="border border-primary bg-black p-6 space-y-4 mt-2"
