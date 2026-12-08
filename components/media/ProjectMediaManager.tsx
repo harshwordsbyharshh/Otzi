@@ -195,7 +195,7 @@ export function ProjectMediaManager({
                 reject(
                   new Error(
                     errJson.error?.message ||
-                      `Cloudinary upload failed (HTTP ${xhr.status}).`
+                    `Cloudinary upload failed (HTTP ${xhr.status}).`
                   )
                 );
               } catch {
@@ -602,9 +602,8 @@ export function ProjectMediaManager({
               return (
                 <div
                   key={item.id}
-                  className={`border p-4 bg-black flex flex-col gap-3 transition-colors ${
-                    isCover ? "border-primary" : "border-[#262626] hover:border-paper-dim"
-                  }`}
+                  className={`border p-4 bg-black flex flex-col gap-3 transition-colors ${isCover ? "border-primary" : "border-[#262626] hover:border-paper-dim"
+                    }`}
                 >
                   {/* Media Preview Box */}
                   <div className="relative aspect-video w-full bg-[#0d0d0d] border border-[#262626] overflow-hidden flex items-center justify-center">

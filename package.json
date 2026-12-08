@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:staging": "node scripts/run-staging.mjs dev",
     "build": "next build",
     "start": "next start",
+    "start:staging": "node scripts/run-staging.mjs start",
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs"
   },

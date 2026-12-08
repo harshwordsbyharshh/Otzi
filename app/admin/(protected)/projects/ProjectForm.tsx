@@ -3,7 +3,7 @@
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ProjectRecord, ProjectInput } from "@/types/project";
+import { ProjectRecord } from "@/types/project";
 import {
   createProjectAction,
   updateProjectAction,
@@ -14,6 +14,10 @@ import {
 import { Button } from "@/components/ui/Button";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { ProjectMediaManager } from "@/components/media/ProjectMediaManager";
+import {
+  normalizeProjectInitialState,
+  buildProjectPayload,
+} from "@/lib/admin/projectForm";
 
 interface ProjectFormProps {
   project?: ProjectRecord;
@@ -46,22 +50,22 @@ const DISCIPLINES = [
 export function ProjectForm({ project, mode }: ProjectFormProps) {
   const router = useRouter();
 
-  const [title, setTitle] = useState(project?.title || "");
-  const [slug, setSlug] = useState(project?.slug || "");
+  const initial = normalizeProjectInitialState(project);
+
+  const [title, setTitle] = useState(initial.title);
+  const [slug, setSlug] = useState(initial.slug);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
-  const [client, setClient] = useState(project?.client || "");
-  const [year, setYear] = useState(project?.year || new Date().getFullYear().toString());
-  const [discipline, setDiscipline] = useState(
-    project?.discipline || "SOCIAL MEDIA MANAGEMENT & MARKETING"
-  );
-  const [assetType, setAssetType] = useState(project?.asset_type || "REEL");
-  const [platform, setPlatform] = useState(project?.platform || "INSTAGRAM");
-  const [aspectRatio, setAspectRatio] = useState(project?.aspect_ratio || "9:16");
-  const [description, setDescription] = useState(project?.description || "");
-  const [coverPath, setCoverPath] = useState(project?.cover_path || "");
-  const [published, setPublished] = useState(project?.published ?? false);
-  const [isFeatured, setIsFeatured] = useState(Boolean(project?.is_featured));
-  const [featuredOrder, setFeaturedOrder] = useState<number | null>(project?.featured_order ?? null);
+  const [client, setClient] = useState(initial.client);
+  const [year, setYear] = useState(initial.year);
+  const [discipline, setDiscipline] = useState(initial.discipline);
+  const [assetType, setAssetType] = useState(initial.assetType);
+  const [platform, setPlatform] = useState(initial.platform);
+  const [aspectRatio, setAspectRatio] = useState(initial.aspectRatio);
+  const [description, setDescription] = useState(initial.description);
+  const [coverPath, setCoverPath] = useState(initial.coverPath);
+  const [published, setPublished] = useState(initial.published);
+  const [isFeatured, setIsFeatured] = useState(initial.isFeatured);
+  const [featuredOrder, setFeaturedOrder] = useState<number | null>(initial.featuredOrder);
   const [pinningFeatured, setPinningFeatured] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -130,29 +134,26 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    const trimmedTitle = title.trim();
-    const trimmedSlug = slug.trim().toLowerCase();
-    const trimmedClient = client.trim();
-    const trimmedYear = year.trim();
+    const result = buildProjectPayload({
+      title,
+      slug,
+      client,
+      year,
+      discipline,
+      assetType,
+      platform,
+      aspectRatio,
+      description,
+      coverPath,
+      published,
+    });
 
-    if (!trimmedTitle || !trimmedSlug || !trimmedClient || !trimmedYear) {
-      setErrorMessage("Please complete all required fields (Title, Slug, Client, Year).");
+    if (!result.ok) {
+      setErrorMessage(result.error);
       return;
     }
 
-    const payload: ProjectInput = {
-      title: trimmedTitle,
-      slug: trimmedSlug,
-      client: trimmedClient,
-      year: trimmedYear,
-      discipline: discipline.trim(),
-      asset_type: assetType,
-      platform,
-      aspect_ratio: aspectRatio,
-      description: description.trim() || null,
-      cover_path: coverPath.trim() || null,
-      published,
-    };
+    const payload = result.payload;
 
     try {
       setLoading(true);

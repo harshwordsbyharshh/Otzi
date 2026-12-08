@@ -111,7 +111,7 @@ function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
     slug: p.slug,
     title: p.title,
     client: p.client,
-    year: p.year,
+    year: p.year != null ? String(p.year) : "",
     assetType: (p.asset_type as AssetType) || "REEL",
     aspectRatio: (p.aspect_ratio as AspectRatio) || "9:16",
     platform: (p.platform as PlatformType) || "INSTAGRAM",

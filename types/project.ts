@@ -5,7 +5,7 @@ export interface ProjectRecord {
   title: string;
   slug: string;
   client: string;
-  year: string;
+  year: string | number | null;
   discipline: string;
   asset_type: AssetType | string;
   platform: PlatformType | string;

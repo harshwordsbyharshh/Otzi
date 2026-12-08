@@ -173,33 +173,30 @@ export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
           <button
             type="button"
             onClick={() => setFilter("all")}
-            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${
-              filter === "all"
+            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${filter === "all"
                 ? "border-white bg-white text-black font-bold"
                 : "border-[#262626] text-paper-dim hover:text-white hover:border-white/50"
-            }`}
+              }`}
           >
             ALL ({projects.length})
           </button>
           <button
             type="button"
             onClick={() => setFilter("published")}
-            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${
-              filter === "published"
+            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${filter === "published"
                 ? "border-white bg-white text-black font-bold"
                 : "border-[#262626] text-paper-dim hover:text-white hover:border-white/50"
-            }`}
+              }`}
           >
             PUBLISHED ({publishedCount})
           </button>
           <button
             type="button"
             onClick={() => setFilter("draft")}
-            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${
-              filter === "draft"
+            className={`font-label-mono text-xs uppercase tracking-wider px-4 py-2 border transition-colors cursor-pointer select-none ${filter === "draft"
                 ? "border-white bg-white text-black font-bold"
                 : "border-[#262626] text-paper-dim hover:text-white hover:border-white/50"
-            }`}
+              }`}
           >
             DRAFTS ({draftCount})
           </button>

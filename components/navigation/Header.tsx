@@ -58,11 +58,10 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`font-label-action text-label-action uppercase tracking-widest transition-colors py-1 ${
-                    isActive
+                  className={`font-label-action text-label-action uppercase tracking-widest transition-colors py-1 ${isActive
                       ? "text-white border-b-2 border-primary pb-0.5"
                       : "text-paper-dim hover:text-white"
-                  }`}
+                    }`}
                 >
                   {link.label}
                 </Link>
