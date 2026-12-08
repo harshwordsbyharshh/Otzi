@@ -202,68 +202,105 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
       {/* ====================================================================
           4. STRUCTURED SUMMARY & STRATEGIC CONTEXT
           ==================================================================== */}
-      <section className="w-full bg-black border-b border-[#262626] py-16 md:py-24" aria-label="Project Summary">
-        <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Left Narrative: Summary, Context, Execution */}
-            <div className="lg:col-span-8 space-y-10">
-              <div className="space-y-4">
-                <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
-                  PROJECT SUMMARY
-                </span>
-                <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
-                  DIRECTIVE &amp; PRODUCTION EXECUTION
-                </h2>
-                <p className="font-body-lg text-body-lg text-white leading-relaxed m-0 border-l-2 border-primary pl-4 py-1">
-                  {project.summary}
-                </p>
-              </div>
+      {(() => {
+        const hasSummary = Boolean(project.summary?.trim());
+        const hasDistinctContext = Boolean(
+          project.context?.trim() &&
+            project.context.trim() !== project.summary?.trim()
+        );
+        const hasExecution = Boolean(project.execution?.trim());
+        const hasDeliverables = Boolean(
+          project.deliverables && project.deliverables.length > 0
+        );
 
-              {project.context && (
-                <div className="space-y-3 border-t border-[#262626] pt-6">
-                  <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
-                    STRATEGIC CONTEXT
-                  </h3>
-                  <p className="font-body-md text-body-md text-paper-dim leading-relaxed m-0">
-                    {project.context}
-                  </p>
-                </div>
-              )}
+        if (!hasSummary && !hasDistinctContext && !hasExecution && !hasDeliverables) {
+          return null;
+        }
 
-              {project.execution && (
-                <div className="space-y-3 border-t border-[#262626] pt-6">
-                  <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
-                    TECHNICAL EXECUTION
-                  </h3>
-                  <p className="font-body-md text-body-md text-paper-dim leading-relaxed m-0">
-                    {project.execution}
-                  </p>
-                </div>
-              )}
-            </div>
+        return (
+          <section
+            className="w-full bg-black border-b border-[#262626] py-16 md:py-24"
+            aria-label="Project Summary"
+          >
+            <div className="max-w-[1680px] mx-auto px-4 md:px-6 lg:px-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                {/* Left Narrative: Summary, Context, Execution */}
+                {(hasSummary || hasDistinctContext || hasExecution) && (
+                  <div className="lg:col-span-8 space-y-10">
+                    {hasSummary && (
+                      <div className="space-y-4">
+                        <span className="font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold block">
+                          PROJECT SUMMARY
+                        </span>
+                        <h2 className="font-headline-md text-headline-md uppercase text-white tracking-tight m-0 font-bold">
+                          DIRECTIVE &amp; PRODUCTION EXECUTION
+                        </h2>
+                        <p className="font-body-lg text-body-lg text-white leading-relaxed m-0 border-l-2 border-primary pl-4 py-1">
+                          {project.summary}
+                        </p>
+                      </div>
+                    )}
 
-            {/* Right Specification Block: Deliverables */}
-            <div className="lg:col-span-4 flex flex-col gap-6 border-t lg:border-t-0 lg:border-l border-[#262626] pt-8 lg:pt-0 lg:pl-8">
-              <div className="space-y-4">
-                <span className="font-label-mono text-label-mono uppercase tracking-widest text-paper-dim font-bold block">
-                  DELIVERABLE SPECIFICATIONS
-                </span>
-                <div className="space-y-2">
-                  {project.deliverables?.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="border border-[#262626] p-3 font-label-mono text-label-mono uppercase tracking-wider text-white bg-surface-container-low flex items-center justify-between"
-                    >
-                      <span>{item}</span>
-                      <span className="text-paper-dim font-bold">+</span>
+                    {hasDistinctContext && (
+                      <div
+                        className={`space-y-3 ${
+                          hasSummary ? "border-t border-[#262626] pt-6" : ""
+                        }`}
+                      >
+                        <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
+                          STRATEGIC CONTEXT
+                        </h3>
+                        <p className="font-body-md text-body-md text-paper-dim leading-relaxed m-0">
+                          {project.context}
+                        </p>
+                      </div>
+                    )}
+
+                    {hasExecution && (
+                      <div
+                        className={`space-y-3 ${
+                          hasSummary || hasDistinctContext
+                            ? "border-t border-[#262626] pt-6"
+                            : ""
+                        }`}
+                      >
+                        <h3 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-semibold">
+                          TECHNICAL EXECUTION
+                        </h3>
+                        <p className="font-body-md text-body-md text-paper-dim leading-relaxed m-0">
+                          {project.execution}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Right Specification Block: Deliverables */}
+                {hasDeliverables && (
+                  <div className="lg:col-span-4 flex flex-col gap-6 border-t lg:border-t-0 lg:border-l border-[#262626] pt-8 lg:pt-0 lg:pl-8">
+                    <div className="space-y-4">
+                      <span className="font-label-mono text-label-mono uppercase tracking-widest text-paper-dim font-bold block">
+                        DELIVERABLE SPECIFICATIONS
+                      </span>
+                      <div className="space-y-2">
+                        {project.deliverables?.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="border border-[#262626] p-3 font-label-mono text-label-mono uppercase tracking-wider text-white bg-surface-container-low flex items-center justify-between"
+                          >
+                            <span>{item}</span>
+                            <span className="text-paper-dim font-bold">+</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        );
+      })()}
 
       {/* ====================================================================
           5. MULTI-FORMAT MEDIA SEQUENCE SHOWCASE
@@ -365,7 +402,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
         sectionClassName="w-full bg-black py-20"
         heading="START A PROJECT WITH ÖTZI."
         description="Have a project in mind? Tell us what you're building and where you want to take it."
-        buttonLabel="START A PROJECT →"
+        buttonLabel="START A PROJECT"
         buttonVariant="primary"
         buttonClassName="px-8 py-4 text-sm font-bold shrink-0"
       />

@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/navigation/Header";
@@ -121,9 +121,20 @@ export default function RootLayout({
           }}
         />
 
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-black focus:text-white focus:border focus:border-white focus:px-4 focus:py-2 focus:font-label-mono focus:text-xs focus:uppercase focus:tracking-widest"
+        >
+          Skip to main content
+        </a>
+
         <Header />
 
-        <main className="w-full max-w-full overflow-x-hidden pt-[72px] flex-1 flex flex-col">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="w-full max-w-full overflow-x-hidden pt-[72px] flex-1 flex flex-col focus:outline-none"
+        >
           {children}
         </main>
 

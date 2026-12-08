@@ -418,8 +418,7 @@ export function ProjectMediaManager({
               INITIALIZE RECORD TO ENABLE UPLOADS
             </span>
             <p className="font-body-sm text-xs text-paper-dim m-0 leading-relaxed max-w-2xl">
-              Media assets are stored under secure scoped paths in the private{" "}
-              <code className="text-white font-label-mono text-[11px]">otzi-media</code> bucket linked to the production record. Complete the primary specifications above and save the draft to immediately access the media upload suite.
+              Media assets are uploaded under secure project-scoped paths to private studio media storage (Cloudinary or Supabase Storage) linked to the production record. Complete the primary specifications above and save the draft to immediately access the media upload suite.
             </p>
           </div>
 
@@ -448,8 +447,8 @@ export function ProjectMediaManager({
           <span>03. MEDIA ASSETS &amp; PRODUCTION COVER</span>
         </div>
         <div className="flex items-center gap-2 font-label-mono text-[10px] text-paper-dim uppercase">
-          <span>PRIVATE BUCKET:</span>
-          <span className="text-white font-bold">otzi-media</span>
+          <span>STORAGE:</span>
+          <span className="text-white font-bold">PRIVATE MEDIA ARCHIVE</span>
         </div>
       </div>
 

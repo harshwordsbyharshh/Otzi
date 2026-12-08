@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { AspectRatio, AssetType, PlatformType } from "@/types/homepage";
 import { isPlayableVideoAsset } from "@/lib/media/mediaType";
+import { computeScrubberSeekTime } from "@/lib/media/scrubber";
 
 interface MediaFrameProps {
   aspectRatio: AspectRatio;
@@ -307,6 +308,25 @@ export function MediaFrame({
     showControlsTemporarily();
   };
 
+  const handleScrubberKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const video = videoRef.current;
+    if (!video || !duration) return;
+
+    const targetTime = computeScrubberSeekTime({
+      key: e.key,
+      currentTime: video.currentTime,
+      duration,
+    });
+
+    if (targetTime === null) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    video.currentTime = targetTime;
+    setCurrentTime(targetTime);
+    showControlsTemporarily();
+  };
+
   return (
     <div
       ref={containerRef}
@@ -471,13 +491,15 @@ export function MediaFrame({
           {/* Progress Timeline Scrubber */}
           <div
             role="slider"
-            aria-label="Video scrubber"
+            aria-label={`Seek ${title}`}
             aria-valuemin={0}
-            aria-valuemax={duration || 100}
-            aria-valuenow={currentTime}
+            aria-valuemax={Math.max(0, Math.round(duration))}
+            aria-valuenow={Math.round(currentTime)}
+            aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
             tabIndex={0}
             onClick={handleSeek}
-            className="w-full h-1 bg-[#333] hover:h-2 transition-all cursor-pointer relative"
+            onKeyDown={handleScrubberKeyDown}
+            className="w-full h-1 bg-[#333] hover:h-2 focus-visible:h-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white transition-all cursor-pointer relative"
           >
             <div
               className="h-full bg-primary"
@@ -497,11 +519,11 @@ export function MediaFrame({
                 aria-label={isPlaying ? "Pause video" : "Play video"}
               >
                 {isPlaying ? (
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                     <path d="M2 1h3v10H2zm5 0h3v10H7z" />
                   </svg>
                 ) : (
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
                     <path d="M2 1l9 5-9 5V1z" />
                   </svg>
                 )}
@@ -523,14 +545,14 @@ export function MediaFrame({
               >
                 {isMuted ? (
                   <>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
                     </svg>
                     <span className="text-primary font-bold">MUTED</span>
                   </>
                 ) : (
                   <>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                       <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
                     </svg>
@@ -546,7 +568,7 @@ export function MediaFrame({
                 className="text-paper-dim hover:text-white transition-colors cursor-pointer select-none min-h-[44px] min-w-[44px] flex items-center justify-center"
                 aria-label="Full screen video"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                 </svg>
               </button>

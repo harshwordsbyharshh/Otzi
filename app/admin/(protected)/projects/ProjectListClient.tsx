@@ -211,7 +211,7 @@ export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
           href="/admin/projects/new"
           className="text-xs px-6 py-3 font-bold tracking-widest uppercase cursor-pointer"
         >
-          CREATE PROJECT →
+          CREATE PROJECT
         </Button>
       </div>
 
@@ -249,7 +249,7 @@ export function ProjectListClient({ initialProjects }: ProjectListClientProps) {
               href="/admin/projects/new"
               className="text-xs px-6 py-3 font-bold uppercase tracking-wider"
             >
-              CREATE FIRST PROJECT →
+              CREATE FIRST PROJECT
             </Button>
           </div>
         </div>

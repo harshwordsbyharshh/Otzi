@@ -9,30 +9,58 @@ import { NAV_LINKS } from "./navLinks";
 interface MobileNavProps {
   isOpen: boolean;
   onClose: () => void;
+  returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
-export function MobileNav({ isOpen, onClose }: MobileNavProps) {
+export function MobileNav({ isOpen, onClose, returnFocusRef }: MobileNavProps) {
   const pathname = usePathname();
   const prevPathname = useRef(pathname);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpenRef = useRef(false);
 
-  // Close menu on ESC key
+  // Close menu on ESC key, trap Tab focus, and restore focus to trigger on close
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     if (isOpen) {
+      wasOpenRef.current = true;
       window.addEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => {
+        firstLinkRef.current?.focus();
+      });
     } else {
       document.body.style.overflow = "";
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        returnFocusRef?.current?.focus();
+      }
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, returnFocusRef]);
 
   // Close only when pathname actually changes after initial mount
   useEffect(() => {
@@ -46,20 +74,23 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
   return (
     <div
+      ref={dialogRef}
       id="mobile-navigation"
       role="dialog"
       aria-modal="true"
       aria-label="Mobile Navigation"
       className="fixed inset-0 top-[72px] z-50 bg-black flex flex-col justify-between border-t border-[#262626] p-6 animate-none"
     >
-      <nav className="flex flex-col gap-2 pt-4">
-        {NAV_LINKS.map((link) => {
+      <nav aria-label="Mobile Navigation Links" className="flex flex-col gap-2 pt-4">
+        {NAV_LINKS.map((link, idx) => {
           const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}
+              ref={idx === 0 ? firstLinkRef : undefined}
               href={link.href}
               onClick={onClose}
+              aria-current={isActive ? "page" : undefined}
               className={`flex items-center justify-between py-4 text-headline-md font-headline-md uppercase tracking-tight transition-colors border-b border-[#262626] min-h-[44px] ${
                 isActive ? "text-primary" : "text-white hover:text-primary"
               }`}

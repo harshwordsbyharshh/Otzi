@@ -54,7 +54,7 @@ export default function ServicesPage() {
                 </p>
                 <div className="pt-2">
                   <Button variant="primary" href="/contact">
-                    START A PROJECT →
+                    START A PROJECT
                   </Button>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function ServicesPage() {
         ariaLabel="Capabilities Engagement"
         heading="START A PROJECT."
         description="Tell us what you need. We'll take it from there."
-        buttonLabel="START A PROJECT →"
+        buttonLabel="START A PROJECT"
         buttonVariant="primary"
       />
     </div>

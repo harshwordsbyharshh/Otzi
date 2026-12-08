@@ -179,7 +179,7 @@ export default function AboutPage() {
         ariaLabel="About Engagement CTA"
         heading="START A PROJECT."
         description="Have something in mind? Tell us what you need and where you want to go."
-        buttonLabel="START A PROJECT →"
+        buttonLabel="START A PROJECT"
         buttonVariant="primary"
       />
     </div>

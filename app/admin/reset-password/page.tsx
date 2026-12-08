@@ -49,77 +49,83 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-6 border border-white/20 p-8"
-      >
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-white/60">
-            ÖTZI ADMIN
-          </p>
+    <div className="w-full flex-1 flex items-center justify-center py-16 md:py-24 px-4 bg-black min-h-[calc(100vh-72px)]">
+      <div className="w-full max-w-md border border-[#262626] bg-surface-container-low p-8 md:p-10">
+        <div className="border-b border-[#262626] pb-6 mb-8 space-y-2">
+          <div className="flex items-center gap-2 font-label-mono text-label-mono uppercase tracking-widest text-primary font-bold">
+            <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
+            <span>ÖTZI ADMIN</span>
+          </div>
 
-          <h1 className="mt-4 text-3xl font-bold">
+          <h1 className="font-headline-md text-headline-md uppercase tracking-tight text-white m-0 font-bold">
             SET NEW ACCESS KEY
           </h1>
 
-          <p className="mt-3 text-sm text-white/60">
+          <p className="font-body-sm text-body-sm text-paper-dim m-0 leading-relaxed">
             Choose a new password for your studio account.
           </p>
         </div>
 
-        <div>
-          <label
-            htmlFor="password"
-            className="text-xs uppercase tracking-[0.16em] text-white/70"
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <label
+              htmlFor="password"
+              className="block font-label-mono text-label-mono uppercase tracking-widest text-paper-dim font-bold"
+            >
+              NEW ACCESS KEY
+            </label>
+
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+              required
+              aria-describedby={message ? "reset-password-error" : undefined}
+              className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md focus:outline-none focus-visible:border-white transition-colors"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="confirmPassword"
+              className="block font-label-mono text-label-mono uppercase tracking-widest text-paper-dim font-bold"
+            >
+              CONFIRM ACCESS KEY
+            </label>
+
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              autoComplete="new-password"
+              required
+              aria-describedby={message ? "reset-password-error" : undefined}
+              className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md focus:outline-none focus-visible:border-white transition-colors"
+            />
+          </div>
+
+          {message && (
+            <p
+              id="reset-password-error"
+              role="alert"
+              className="border border-primary bg-black p-3 font-label-mono text-xs text-primary uppercase tracking-wider m-0"
+            >
+              {message}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-primary hover:bg-white text-white hover:text-black border border-primary hover:border-white px-6 py-4 font-label-action text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            NEW ACCESS KEY
-          </label>
-
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password"
-            required
-            className="mt-2 w-full border border-white/20 bg-black px-4 py-3 text-white outline-none"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="confirmPassword"
-            className="text-xs uppercase tracking-[0.16em] text-white/70"
-          >
-            CONFIRM ACCESS KEY
-          </label>
-
-          <input
-            id="confirmPassword"
-            type="password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            autoComplete="new-password"
-            required
-            className="mt-2 w-full border border-white/20 bg-black px-4 py-3 text-white outline-none"
-          />
-        </div>
-
-        {message && (
-          <p className="text-sm text-red-400">
-            {message}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full border border-white px-4 py-4 font-bold uppercase tracking-wide"
-        >
-          {loading ? "UPDATING..." : "UPDATE ACCESS KEY →"}
-        </button>
-      </form>
-    </main>
+            {loading ? "UPDATING..." : "UPDATE ACCESS KEY →"}
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }

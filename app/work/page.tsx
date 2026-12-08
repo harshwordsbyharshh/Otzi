@@ -114,7 +114,7 @@ export default async function WorkIndexPage() {
             projects={uniqueProjects}
             emptyHeading="PRODUCTIONS CURRENTLY IN PREPARATION"
             emptyDescription="The public portfolio is currently being curated. Contact the studio for private client credentials, full reels, or multi-format campaign archives."
-            emptyCtaLabel="INQUIRE FOR PRIVATE REPERTOIRE →"
+            emptyCtaLabel="INQUIRE FOR PRIVATE REPERTOIRE"
             showOverflowRows
           />
         </div>
@@ -127,7 +127,7 @@ export default async function WorkIndexPage() {
         ariaLabel="Start a project"
         heading="START A PROJECT."
         description="Have a project in mind? Tell us what you're building and where you want to take it."
-        buttonLabel="START A PROJECT →"
+        buttonLabel="START A PROJECT"
         buttonVariant="primary"
       />
     </div>

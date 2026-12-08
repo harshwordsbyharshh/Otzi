@@ -460,7 +460,7 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
         <div className="border-b border-[#262626] pb-4">
           <div className="flex items-center gap-2 font-label-mono text-xs uppercase tracking-widest text-primary font-bold">
             <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
-            <span>05. PUBLISHING STATE &amp; CONTROLS</span>
+            <span>04. PUBLISHING STATE &amp; CONTROLS</span>
           </div>
         </div>
 
@@ -542,8 +542,8 @@ export function ProjectForm({ project, mode }: ProjectFormProps) {
               {loading
                 ? "SAVING SPECIFICATIONS..."
                 : mode === "create"
-                ? "INITIALIZE PRODUCTION →"
-                : "SAVE CHANGES →"}
+                ? "INITIALIZE PRODUCTION"
+                : "SAVE CHANGES"}
             </Button>
 
             <Link

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -11,6 +11,7 @@ import { NAV_LINKS } from "./navLinks";
 export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const handleClose = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -81,6 +82,7 @@ export function Header() {
 
             {/* Mobile Hamburger Toggle Button */}
             <button
+              ref={mobileMenuTriggerRef}
               type="button"
               onClick={handleToggle}
               aria-expanded={isMobileMenuOpen}
@@ -122,6 +124,7 @@ export function Header() {
       <MobileNav
         isOpen={isMobileMenuOpen}
         onClose={handleClose}
+        returnFocusRef={mobileMenuTriggerRef}
       />
     </>
   );

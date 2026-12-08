@@ -117,7 +117,7 @@ function mapDbProjectToSelectedProject(p: ProjectRecord): SelectedProject {
     platform: (p.platform as PlatformType) || "INSTAGRAM",
     discipline: p.discipline,
     summary: p.description || undefined,
-    context: p.description || undefined,
+    context: undefined,
     execution: undefined,
     deliverables: [],
     thumbnailUrl: isDirectUrl ? p.cover_path! : undefined,

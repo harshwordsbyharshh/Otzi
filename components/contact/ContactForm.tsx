@@ -17,6 +17,11 @@ export function ContactForm() {
   const [website, setWebsite] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    full_name?: string;
+    email?: string;
+    details?: string;
+  }>({});
 
   const handleDisciplineToggle = (item: string) => {
     setSelectedDisciplines((prev) =>
@@ -33,12 +38,32 @@ export function ContactForm() {
     setDetails("");
     setWebsite("");
     setErrorMessage(null);
+    setFieldErrors({});
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
 
+    const nextFieldErrors: { full_name?: string; email?: string; details?: string } = {};
+    if (!fullName.trim()) {
+      nextFieldErrors.full_name = "Full name is required.";
+    }
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextFieldErrors.email = "Please enter a valid email address.";
+    }
+    if (!details.trim()) {
+      nextFieldErrors.details = "Please share brief project details.";
+    }
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      setErrorMessage("Please complete the highlighted required fields.");
+      return;
+    }
+
+    setFieldErrors({});
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -97,7 +122,7 @@ export function ContactForm() {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6" noValidate={false}>
+        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
           <div className="border-b border-[#262626] pb-4">
             <h2 className="font-title-sm text-title-sm uppercase text-white tracking-tight m-0 font-bold">
               PROJECT DETAILS
@@ -141,11 +166,23 @@ export function ContactForm() {
                 name="name"
                 type="text"
                 required
+                aria-invalid={Boolean(fieldErrors.full_name)}
+                aria-describedby={fieldErrors.full_name ? "name-error" : undefined}
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (fieldErrors.full_name) {
+                    setFieldErrors((prev) => ({ ...prev, full_name: undefined }));
+                  }
+                }}
                 placeholder="YOUR NAME"
-                className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors min-h-[44px]"
+                className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors min-h-[44px]"
               />
+              {fieldErrors.full_name && (
+                <p id="name-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+                  {fieldErrors.full_name}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -179,11 +216,23 @@ export function ContactForm() {
               name="email"
               type="email"
               required
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) {
+                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }
+              }}
               placeholder="NAME@ORGANIZATION.COM"
-              className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors min-h-[44px]"
+              className="w-full bg-black border border-[#6b6b6b] text-white px-4 py-3 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors min-h-[44px]"
             />
+            {fieldErrors.email && (
+              <p id="email-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
           <div className="space-y-3 pt-2">
@@ -231,7 +280,7 @@ export function ContactForm() {
             >
               PROJECT DETAILS <span className="text-primary">*</span>
             </label>
-            <p className="font-body-sm text-xs text-paper-dim m-0">
+            <p id="details-hint" className="font-body-sm text-xs text-paper-dim m-0">
               Tell us a little about your project, what you need, and any relevant timeline.
             </p>
             <textarea
@@ -239,11 +288,23 @@ export function ContactForm() {
               name="details"
               rows={5}
               required
+              aria-invalid={Boolean(fieldErrors.details)}
+              aria-describedby={fieldErrors.details ? "details-error details-hint" : "details-hint"}
               value={details}
-              onChange={(e) => setDetails(e.target.value)}
+              onChange={(e) => {
+                setDetails(e.target.value);
+                if (fieldErrors.details) {
+                  setFieldErrors((prev) => ({ ...prev, details: undefined }));
+                }
+              }}
               placeholder="Tell us a little about your project, what you need, and any relevant timeline..."
-              className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus:border-white transition-colors resize-y"
+              className="w-full bg-black border border-[#6b6b6b] text-white p-4 font-body-md text-body-md placeholder:text-[#555] focus:outline-none focus-visible:border-white transition-colors resize-y"
             />
+            {fieldErrors.details && (
+              <p id="details-error" role="alert" className="font-label-mono text-xs text-primary m-0">
+                {fieldErrors.details}
+              </p>
+            )}
           </div>
 
           <div className="pt-4 border-t border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -253,7 +314,7 @@ export function ContactForm() {
               disabled={isSubmitting}
               className="w-full sm:w-auto px-8 py-4 text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? "SENDING..." : "SEND INQUIRY →"}
+              {isSubmitting ? "SENDING..." : "SEND INQUIRY"}
             </Button>
           </div>
         </form>
