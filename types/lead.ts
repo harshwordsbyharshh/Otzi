@@ -30,6 +30,7 @@ export interface LeadInput {
   disciplines: string[];
   details: string;
   website?: string;
+  turnstileToken?: string;
 }
 
 export type LeadFilterStatus = "all" | LeadStatus;

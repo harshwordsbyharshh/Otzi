@@ -68,6 +68,7 @@ test("processLeadSubmission: enforces length limits, unsupported disciplines, DB
   const dbFail = await processLeadSubmission(base, {
     getClient: failingClient,
     getHeaders: async () => new Headers(),
+    verifyTurnstile: async () => ({ ok: true }),
     rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
   });
   assert.equal(dbFail.success, false);
@@ -78,15 +79,15 @@ test("processLeadSubmission: enforces length limits, unsupported disciplines, DB
   const vercelHeaders = async () => new Headers({ "x-vercel-forwarded-for": "203.0.113.10" });
   const s1 = await processLeadSubmission(
     { ...base, email: "one@example.com" },
-    { getClient: okClient, getHeaders: vercelHeaders, rateLimiter: sharedLimiter }
+    { getClient: okClient, getHeaders: vercelHeaders, verifyTurnstile: async () => ({ ok: true }), rateLimiter: sharedLimiter }
   );
   const s2 = await processLeadSubmission(
     { ...base, email: "two@example.com" },
-    { getClient: okClient, getHeaders: vercelHeaders, rateLimiter: sharedLimiter }
+    { getClient: okClient, getHeaders: vercelHeaders, verifyTurnstile: async () => ({ ok: true }), rateLimiter: sharedLimiter }
   );
   const s3 = await processLeadSubmission(
     { ...base, email: "three@example.com" },
-    { getClient: okClient, getHeaders: vercelHeaders, rateLimiter: sharedLimiter }
+    { getClient: okClient, getHeaders: vercelHeaders, verifyTurnstile: async () => ({ ok: true }), rateLimiter: sharedLimiter }
   );
   assert.equal(s1.success, true);
   assert.equal(s2.success, true);
@@ -288,6 +289,7 @@ test("Custom Web Development integration: present in disciplinesData, ALLOWED_DI
         }),
       }),
       getHeaders: async () => new Headers(),
+      verifyTurnstile: async () => ({ ok: true }),
       rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
     }
   );

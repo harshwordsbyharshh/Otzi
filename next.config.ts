@@ -4,6 +4,23 @@ const isHttpsDeployment =
   process.env.NODE_ENV === "production" && process.env.VERCEL === "1";
 const isVercelPreview = process.env.VERCEL_ENV === "preview";
 
+const cspReportOnlyDirectives = [
+  "default-src 'self'",
+  // 'unsafe-inline' is required by Next.js App Router inline hydration scripts and Tailwind/Next style tags
+  // when static routes do not inject per-request nonces. Evaluated before enforcing CSP in Step 10+.
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com",
+  "media-src 'self' blob: https://*.supabase.co https://res.cloudinary.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co https://api.cloudinary.com",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 const baseSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -11,6 +28,10 @@ const baseSecurityHeaders = [
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+  },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: cspReportOnlyDirectives,
   },
   ...(isHttpsDeployment
     ? [

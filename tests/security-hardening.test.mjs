@@ -250,16 +250,19 @@ test("processLeadSubmission: honeypot drops silently, rate limiter blocks bursts
   const r1 = await processLeadSubmission(basePayload, {
     getClient: makeMockPublicClient,
     getHeaders: async () => new Headers({ "x-forwarded-for": "1.1.1.1" }),
+    verifyTurnstile: async () => ({ ok: true }),
     rateLimiter: sharedLimiter,
   });
   const r2 = await processLeadSubmission(basePayload, {
     getClient: makeMockPublicClient,
     getHeaders: async () => new Headers({ "x-forwarded-for": "2.2.2.2" }),
+    verifyTurnstile: async () => ({ ok: true }),
     rateLimiter: sharedLimiter,
   });
   const r3 = await processLeadSubmission(basePayload, {
     getClient: makeMockPublicClient,
     getHeaders: async () => new Headers({ "x-forwarded-for": "3.3.3.3" }),
+    verifyTurnstile: async () => ({ ok: true }),
     rateLimiter: sharedLimiter,
   });
 
@@ -303,6 +306,7 @@ test("processLeadSubmission: fails closed when server-only service-role client i
     {
       getClient: () => null,
       getHeaders: async () => new Headers(),
+      verifyTurnstile: async () => ({ ok: true }),
       rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 10 }),
     }
   );
@@ -456,4 +460,189 @@ test("public dynamic routes prevent stale signed URL caching and exclude signed 
   assert.match(workSrc, /export const revalidate\s*=\s*0/);
   assert.doesNotMatch(slugMetaSection, /thumbnailUrl|mediaUrl/);
   assert.doesNotMatch(sitemapSrc, /thumbnailUrl|mediaUrl/);
+});
+
+test("verifyTurnstileToken: validates tokens, rejects missing/expired/replayed/test-in-prod, and fails closed", async () => {
+  const { verifyTurnstileToken } = await import("../lib/security/turnstile.ts");
+
+  const missing = await verifyTurnstileToken({ token: "", secretKey: "sec" });
+  assert.equal(missing.ok, false);
+  assert.equal(missing.errorCode, "missing-token");
+
+  const noSecret = await verifyTurnstileToken({ token: "tok", secretKey: "" });
+  assert.equal(noSecret.ok, false);
+  assert.equal(noSecret.errorCode, "not-configured");
+
+  const testKeyInProd = await verifyTurnstileToken({
+    token: "tok",
+    secretKey: "1x0000000000000000000000000000000AA",
+    vercelEnv: "production",
+  });
+  assert.equal(testKeyInProd.ok, false);
+  assert.equal(testKeyInProd.errorCode, "invalid-production-config");
+
+  const replayed = await verifyTurnstileToken({
+    token: "tok",
+    secretKey: "real-secret",
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ success: false, "error-codes": ["timeout-or-duplicate"] }), { status: 200 }),
+  });
+  assert.equal(replayed.ok, false);
+  assert.match(replayed.errorCode || "", /timeout-or-duplicate/);
+
+  const actionMismatch = await verifyTurnstileToken({
+    token: "tok",
+    secretKey: "real-secret",
+    expectedAction: "contact_submit",
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ success: true, action: "other_form", hostname: "otzi-vvtt.vercel.app" }), {
+        status: 200,
+      }),
+  });
+  assert.equal(actionMismatch.ok, false);
+  assert.equal(actionMismatch.errorCode, "action-mismatch");
+
+  const hostMismatch = await verifyTurnstileToken({
+    token: "tok",
+    secretKey: "real-secret",
+    expectedHostnames: ["otzi-vvtt.vercel.app"],
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ success: true, hostname: "evil.example" }), { status: 200 }),
+  });
+  assert.equal(hostMismatch.ok, false);
+  assert.equal(hostMismatch.errorCode, "hostname-mismatch");
+
+  const unreachable = await verifyTurnstileToken({
+    token: "tok",
+    secretKey: "real-secret",
+    fetchImpl: async () => {
+      throw new Error("Network timeout");
+    },
+  });
+  assert.equal(unreachable.ok, false);
+  assert.equal(unreachable.errorCode, "service-unreachable");
+
+  const valid = await verifyTurnstileToken({
+    token: "valid-tok",
+    secretKey: "real-secret",
+    expectedAction: "contact_submit",
+    expectedHostnames: ["otzi-vvtt.vercel.app"],
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({ success: true, action: "contact_submit", hostname: "otzi-vvtt.vercel.app" }),
+        { status: 200 }
+      ),
+  });
+  assert.equal(valid.ok, true);
+});
+
+test("UpstashDistributedRateLimiter and createHmacBucketKey enforce atomic limits without raw PII", async () => {
+  const { UpstashDistributedRateLimiter, createHmacBucketKey } = await import(
+    "../lib/security/rateLimit.ts"
+  );
+
+  const emailKey = createHmacBucketKey("hmac-secret-123", "email", "User@Example.com");
+  const ipKey = createHmacBucketKey("hmac-secret-123", "ip", "203.0.113.5");
+  assert.match(emailKey, /^rl:contact:email:[a-f0-9]{32}$/);
+  assert.match(ipKey, /^rl:contact:ip:[a-f0-9]{32}$/);
+  assert.equal(emailKey.includes("example.com"), false);
+  assert.equal(ipKey.includes("203.0.113.5"), false);
+
+  let atomicCounter = 0;
+  const limiter = new UpstashDistributedRateLimiter({
+    restUrl: "https://mock-upstash.example",
+    restToken: "mock-token",
+    windowMs: 60_000,
+    maxRequests: 2,
+    fetchImpl: async () => {
+      atomicCounter += 1;
+      return new Response(JSON.stringify({ result: [atomicCounter, 59_000] }), { status: 200 });
+    },
+  });
+
+  const concurrent = await Promise.all([
+    limiter.check(emailKey),
+    limiter.check(emailKey),
+    limiter.check(emailKey),
+  ]);
+  assert.equal(concurrent.filter((d) => d.allowed).length, 2);
+  assert.equal(concurrent.filter((d) => !d.allowed).length, 1);
+
+  const failingLimiter = new UpstashDistributedRateLimiter({
+    restUrl: "https://mock-upstash.example",
+    restToken: "mock-token",
+    windowMs: 60_000,
+    maxRequests: 2,
+    fetchImpl: async () => new Response("Service unavailable", { status: 503 }),
+  });
+  await assert.rejects(() => failingLimiter.check(emailKey), /Upstash REST error/);
+});
+
+test("CSP Report-Only header and Turnstile client isolation", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const root = process.cwd();
+
+  const nextCfg = fs.readFileSync(path.join(root, "next.config.ts"), "utf8");
+  assert.ok(nextCfg.includes("Content-Security-Policy-Report-Only"));
+  assert.ok(nextCfg.includes("frame-src 'none'"));
+  assert.ok(nextCfg.includes("object-src 'none'"));
+  assert.ok(nextCfg.includes("frame-ancestors 'none'"));
+  assert.ok(nextCfg.includes("base-uri 'self'"));
+  assert.equal(nextCfg.includes("challenges.cloudflare.com"), false);
+  assert.equal(nextCfg.includes("report-uri"), false);
+
+  const contactSrc = fs.readFileSync(path.join(root, "components", "contact", "ContactForm.tsx"), "utf8");
+  assert.equal(contactSrc.includes("TURNSTILE_SECRET_KEY"), false);
+});
+
+test("processLeadSubmission: optional Turnstile & Upstash succeed when disabled and fail closed when enabled without secrets", async () => {
+  const prevT = process.env.ENABLE_TURNSTILE;
+  const prevU = process.env.ENABLE_UPSTASH_RATE_LIMIT;
+  const inserts = [];
+  const okClient = () => ({
+    from: () => ({
+      insert: async (row) => {
+        inserts.push(row);
+        return { error: null };
+      },
+    }),
+  });
+  const payload = {
+    full_name: "Optional Controls Test",
+    email: `opt-${Date.now()}@example.com`,
+    disciplines: ["Custom Web Development"],
+    details: "Testing opt-in security flags.",
+  };
+
+  try {
+    delete process.env.ENABLE_TURNSTILE;
+    delete process.env.ENABLE_UPSTASH_RATE_LIMIT;
+    const disabledOk = await processLeadSubmission(payload, {
+      getClient: okClient,
+      getHeaders: async () => new Headers(),
+    });
+    assert.equal(disabledOk.success, true);
+    assert.equal(inserts.length, 1);
+
+    process.env.ENABLE_TURNSTILE = "true";
+    const turnstileFailClosed = await processLeadSubmission(payload, {
+      getClient: okClient,
+      getHeaders: async () => new Headers(),
+    });
+    assert.equal(turnstileFailClosed.success, false);
+
+    delete process.env.ENABLE_TURNSTILE;
+    process.env.ENABLE_UPSTASH_RATE_LIMIT = "true";
+    const upstashFailClosed = await processLeadSubmission(payload, {
+      getClient: okClient,
+      getHeaders: async () => new Headers(),
+    });
+    assert.equal(upstashFailClosed.success, false);
+  } finally {
+    if (prevT === undefined) delete process.env.ENABLE_TURNSTILE;
+    else process.env.ENABLE_TURNSTILE = prevT;
+    if (prevU === undefined) delete process.env.ENABLE_UPSTASH_RATE_LIMIT;
+    else process.env.ENABLE_UPSTASH_RATE_LIMIT = prevU;
+  }
 });

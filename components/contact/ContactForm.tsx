@@ -1,9 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import Script from "next/script";
 import { Button } from "@/components/ui/Button";
 import { submitLeadAction } from "@/app/contact/actions";
 import { ALLOWED_DISCIPLINES } from "@/types/lead";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "dark" | "light" | "auto";
+          action?: string;
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_ENABLE_TURNSTILE === "true"
+    ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""
+    : "";
 
 const disciplines = [...ALLOWED_DISCIPLINES];
 
@@ -15,6 +41,10 @@ export function ContactForm() {
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
   const [website, setWebsite] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
@@ -29,6 +59,40 @@ export function ContactForm() {
     );
   };
 
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || submitted || !turnstileReady) return;
+    const container = turnstileContainerRef.current;
+    if (!container || !window.turnstile || turnstileWidgetIdRef.current) return;
+
+    turnstileWidgetIdRef.current = window.turnstile.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "dark",
+      action: "contact_submit",
+      callback: (token) => setTurnstileToken(token),
+      "expired-callback": () => {
+        setTurnstileToken("");
+        if (turnstileWidgetIdRef.current && window.turnstile) {
+          window.turnstile.reset(turnstileWidgetIdRef.current);
+        }
+      },
+      "error-callback": () => setTurnstileToken(""),
+    });
+
+    return () => {
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [turnstileReady, submitted]);
+
+  const resetTurnstileWidget = () => {
+    setTurnstileToken("");
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+  };
+
   const handleReset = () => {
     setSubmitted(false);
     setSelectedDisciplines([]);
@@ -37,6 +101,7 @@ export function ContactForm() {
     setEmail("");
     setDetails("");
     setWebsite("");
+    resetTurnstileWidget();
     setErrorMessage(null);
     setFieldErrors({});
   };
@@ -75,9 +140,11 @@ export function ContactForm() {
         disciplines: selectedDisciplines,
         details,
         website,
+        turnstileToken,
       });
 
       if (!result.success) {
+        resetTurnstileWidget();
         setErrorMessage(
           result.error || "Unable to submit your enquiry at this time. Please try again."
         );
@@ -88,6 +155,7 @@ export function ContactForm() {
       setSubmitted(true);
       setIsSubmitting(false);
     } catch {
+      resetTurnstileWidget();
       setErrorMessage(
         "An unexpected transmission failure occurred. Please try again or email us directly."
       );
@@ -304,6 +372,22 @@ export function ContactForm() {
               </p>
             )}
           </div>
+
+          {TURNSTILE_SITE_KEY && (
+            <div className="space-y-2">
+              <Script
+                src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+                strategy="afterInteractive"
+                onLoad={() => setTurnstileReady(true)}
+                onReady={() => setTurnstileReady(true)}
+              />
+              <div
+                ref={turnstileContainerRef}
+                aria-label="Human verification challenge"
+                className="min-h-[65px]"
+              />
+            </div>
+          )}
 
           <div className="pt-4 border-t border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <Button
