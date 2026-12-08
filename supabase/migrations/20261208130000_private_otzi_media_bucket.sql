@@ -39,6 +39,8 @@ DO $$
 DECLARE
   v_bucket_exists boolean;
   v_objects_rls boolean;
+  v_media_rls boolean;
+  v_projects_rls boolean;
   v_unexpected_all integer;
 BEGIN
   SELECT EXISTS (
@@ -54,8 +56,18 @@ BEGIN
   JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = 'storage' AND c.relname = 'objects';
 
-  IF v_objects_rls IS DISTINCT FROM true THEN
-    RAISE EXCEPTION 'Preflight failed: RLS must be enabled on storage.objects.';
+  SELECT c.relrowsecurity INTO v_media_rls
+  FROM pg_catalog.pg_class c
+  JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public' AND c.relname = 'media';
+
+  SELECT c.relrowsecurity INTO v_projects_rls
+  FROM pg_catalog.pg_class c
+  JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public' AND c.relname = 'projects';
+
+  IF v_objects_rls IS DISTINCT FROM true OR v_media_rls IS DISTINCT FROM true OR v_projects_rls IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Preflight failed: RLS must be enabled on storage.objects, public.media, and public.projects.';
   END IF;
 
   SELECT count(*) INTO v_unexpected_all
@@ -70,7 +82,13 @@ BEGIN
   END IF;
 END $$;
 
--- 2. Make 'otzi-media' bucket private
+-- 2. Ensure minimum required SELECT grant on public.media & public.projects for anon
+--    (Production previously lacked table-level SELECT on public.media for anon;
+--    strict RLS "Public can read published project media" restricts rows to published=true.)
+GRANT SELECT ON public.projects TO anon;
+GRANT SELECT ON public.media TO anon;
+
+-- 3. Make 'otzi-media' bucket private
 UPDATE storage.buckets
 SET public = false
 WHERE id = 'otzi-media';
@@ -163,11 +181,24 @@ BEGIN
   IF v_all_policies > 0 THEN
     RAISE EXCEPTION 'Assertion failed: unexpected ALL policy on storage.objects.';
   END IF;
+
+  IF NOT has_table_privilege('anon', 'public.media', 'SELECT') THEN
+    RAISE EXCEPTION 'Assertion failed: anon must have SELECT on public.media (protected by RLS).';
+  END IF;
+  IF has_table_privilege('anon', 'public.media', 'INSERT')
+     OR has_table_privilege('anon', 'public.media', 'UPDATE')
+     OR has_table_privilege('anon', 'public.media', 'DELETE') THEN
+    RAISE EXCEPTION 'Assertion failed: anon must not have write privileges on public.media.';
+  END IF;
 END $$;
 
 COMMIT;
 
 -- Read-only post-migration verification queries
+SELECT
+  has_table_privilege('anon', 'public.projects', 'SELECT') AS anon_projects_select,
+  has_table_privilege('anon', 'public.media', 'SELECT') AS anon_media_select,
+  has_table_privilege('anon', 'public.media', 'INSERT') AS anon_media_insert;
 SELECT id, name, public, file_size_limit, allowed_mime_types
 FROM storage.buckets
 WHERE id = 'otzi-media';
