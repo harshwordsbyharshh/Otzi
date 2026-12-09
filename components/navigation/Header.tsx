@@ -22,6 +22,10 @@ export function Header() {
     setIsMobileMenuOpen((prev) => !prev);
   };
 
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <>
       <header className="fixed top-0 left-0 w-full z-50 bg-black border-b border-[#262626]">

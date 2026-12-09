@@ -3,6 +3,7 @@ import { Space_Grotesk, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
+import { FloatingEnquiryLauncher } from "@/components/contact/FloatingEnquiryLauncher";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGE_PATH,
@@ -144,6 +145,8 @@ export default function RootLayout({
         </main>
 
         <Footer />
+
+        <FloatingEnquiryLauncher />
       </body>
     </html>
   );

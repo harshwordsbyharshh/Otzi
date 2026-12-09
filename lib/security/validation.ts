@@ -1,4 +1,9 @@
-import { ALLOWED_DISCIPLINES } from "../../types/lead.ts";
+import {
+  ALLOWED_DISCIPLINES,
+  BUSINESS_INDUSTRIES,
+  CONVERSATIONAL_SERVICES,
+  PROJECT_TIMELINES,
+} from "../../types/lead.ts";
 
 export const ALLOWED_ASSET_TYPES = [
   "REEL",
@@ -235,4 +240,163 @@ export function sanitizeAltText(value: unknown): {
     };
   }
   return { valid: true, altText: trimmed || null };
+}
+
+export function normalizePhoneNumber(
+  rawPhone: unknown,
+  rawCountryCode?: unknown
+): {
+  valid: boolean;
+  phone: string | null;
+  error?: string;
+} {
+  if (typeof rawPhone !== "string") {
+    return { valid: false, phone: null, error: "Phone number is required." };
+  }
+
+  const trimmed = rawPhone.trim();
+  if (!trimmed) {
+    return { valid: false, phone: null, error: "Phone number is required." };
+  }
+
+  let e164Candidate: string;
+  if (trimmed.startsWith("+")) {
+    e164Candidate = "+" + trimmed.slice(1).replace(/[\s().-]/g, "");
+  } else {
+    const ccRaw =
+      typeof rawCountryCode === "string" && rawCountryCode.trim()
+        ? rawCountryCode.trim()
+        : "+91";
+    const normalizedCc =
+      "+" + ccRaw.replace(/^\+/, "").replace(/[^0-9]/g, "");
+    if (!/^\+[1-9][0-9]{0,2}$/.test(normalizedCc)) {
+      return { valid: false, phone: null, error: "Invalid country code." };
+    }
+    let national = trimmed.replace(/[\s().-]/g, "");
+    // Strip single national trunk '0' when combined with a country code
+    if (national.startsWith("0") && national.length > 1) {
+      national = national.slice(1);
+    }
+    if (!/^[0-9]+$/.test(national)) {
+      return { valid: false, phone: null, error: "Please enter a valid phone number." };
+    }
+    e164Candidate = `${normalizedCc}${national}`;
+  }
+
+  if (!/^\+[1-9][0-9]{6,14}$/.test(e164Candidate)) {
+    return {
+      valid: false,
+      phone: null,
+      error: "Please enter a valid phone number with country code.",
+    };
+  }
+
+  // Country-specific sanity checks for primary markets while staying E.164-compatible globally
+  if (e164Candidate.startsWith("+91")) {
+    const inNumber = e164Candidate.slice(3);
+    if (!/^[6-9][0-9]{9}$/.test(inNumber)) {
+      return {
+        valid: false,
+        phone: null,
+        error: "Please enter a valid 10-digit Indian mobile number.",
+      };
+    }
+  } else if (e164Candidate.startsWith("+1")) {
+    const usNumber = e164Candidate.slice(2);
+    if (!/^[2-9][0-9]{9}$/.test(usNumber)) {
+      return {
+        valid: false,
+        phone: null,
+        error: "Please enter a valid 10-digit US/Canada phone number.",
+      };
+    }
+  }
+
+  return { valid: true, phone: e164Candidate };
+}
+
+export function sanitizeConversationalServices(rawServices: unknown): {
+  valid: boolean;
+  services: string[];
+  error?: string;
+} {
+  if (!Array.isArray(rawServices)) {
+    return { valid: false, services: [], error: "Please select at least one service." };
+  }
+  if (rawServices.length > CONVERSATIONAL_SERVICES.length * 2) {
+    return { valid: false, services: [], error: "Too many services selected." };
+  }
+
+  const allowedSet = new Set<string>(CONVERSATIONAL_SERVICES);
+  const seen = new Set<string>();
+  const sanitized: string[] = [];
+
+  for (const item of rawServices) {
+    if (typeof item !== "string") {
+      return { valid: false, services: [], error: "One or more selected services are invalid." };
+    }
+    const trimmed = item.trim();
+    if (!allowedSet.has(trimmed)) {
+      return { valid: false, services: [], error: "One or more selected services are invalid." };
+    }
+    if (!seen.has(trimmed)) {
+      seen.add(trimmed);
+      sanitized.push(trimmed);
+    }
+  }
+
+  if (sanitized.length === 0) {
+    return { valid: false, services: [], error: "Please select at least one service." };
+  }
+
+  if (sanitized.includes("Not sure yet") && sanitized.length > 1) {
+    return {
+      valid: false,
+      services: [],
+      error: '"Not sure yet" cannot be combined with other service selections.',
+    };
+  }
+
+  sanitized.sort((a, b) => a.localeCompare(b));
+  return { valid: true, services: sanitized };
+}
+
+export function isValidIndustry(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (BUSINESS_INDUSTRIES as readonly string[]).includes(value.trim())
+  );
+}
+
+export function isValidTimeline(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    (PROJECT_TIMELINES as readonly string[]).includes(value.trim())
+  );
+}
+
+export function sanitizeSourcePath(rawPath: unknown): {
+  valid: boolean;
+  sourcePath: string | null;
+  error?: string;
+} {
+  if (typeof rawPath !== "string") {
+    return { valid: false, sourcePath: null, error: "Invalid source path." };
+  }
+  const trimmed = rawPath.trim();
+  if (!trimmed || /[\x00-\x1f\x7f\\]/.test(trimmed)) {
+    return { valid: false, sourcePath: null, error: "Invalid source path." };
+  }
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("..")) {
+    return { valid: false, sourcePath: null, error: "Invalid source path." };
+  }
+
+  // Strip query parameters and fragments so sensitive URL parameters are never stored
+  const withoutFragment = trimmed.split("#")[0];
+  const pathname = withoutFragment.split("?")[0] || "/";
+  if (pathname.length > 255 || !pathname.startsWith("/")) {
+    return { valid: false, sourcePath: null, error: "Invalid source path." };
+  }
+
+  return { valid: true, sourcePath: pathname };
 }

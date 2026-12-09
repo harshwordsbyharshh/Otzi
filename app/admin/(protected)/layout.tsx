@@ -1,6 +1,8 @@
 import React from "react";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { AdminRealtimeProvider } from "@/components/admin/AdminRealtimeProvider";
+import { AdminHeaderBar } from "@/components/admin/AdminHeaderBar";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,10 @@ export default async function ProtectedAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  let userEmail = "";
+  let userRole = "";
+  let initialNewCount = 0;
+
   try {
     const supabase = await createClient();
 
@@ -34,6 +40,16 @@ export default async function ProtectedAdminLayout({
     ) {
       redirect("/admin/login?error=unauthorized");
     }
+
+    userEmail = user.email ?? "";
+    userRole = profile.role;
+
+    const { count } = await supabase
+      .from("leads")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "new");
+
+    initialNewCount = count ?? 0;
   } catch (err: unknown) {
     if (
       err &&
@@ -50,8 +66,11 @@ export default async function ProtectedAdminLayout({
   }
 
   return (
-    <div className="flex flex-col w-full bg-black min-h-[calc(100vh-72px)] text-white">
-      {children}
-    </div>
+    <AdminRealtimeProvider initialNewCount={initialNewCount}>
+      <AdminHeaderBar userEmail={userEmail} role={userRole} />
+      <div className="flex flex-col w-full bg-black min-h-[calc(100vh-72px)] text-white">
+        {children}
+      </div>
+    </AdminRealtimeProvider>
   );
 }

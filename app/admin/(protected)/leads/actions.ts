@@ -3,9 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/supabase/auth";
 import { isValidUuid } from "@/lib/security/validation";
-import { LeadStatus } from "@/types/lead";
+import { getAdminLeadsSummary } from "@/lib/leads/adminLeads";
+import { broadcastLeadsChanged } from "@/lib/leads/realtimeBroadcast";
+import type { AdminLeadsSummary, LeadStatus } from "@/types/lead";
 
 const VALID_STATUSES: LeadStatus[] = ["new", "contacted", "archived"];
+
+export async function fetchAdminLeadsAction(): Promise<{
+  success: boolean;
+  data?: AdminLeadsSummary;
+  error?: string;
+}> {
+  try {
+    const auth = await verifyAdminAuth();
+    const summary = await getAdminLeadsSummary({ verifyAuth: async () => auth });
+    return { success: true, data: summary };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error && err.message.startsWith("UNAUTHORIZED:")
+        ? err.message
+        : "Unable to retrieve leads.";
+    return { success: false, error: message };
+  }
+}
 
 export async function updateLeadStatusAction(
   id: string,
@@ -30,6 +50,8 @@ export async function updateLeadStatusAction(
       });
       return { success: false, error: "Unable to update lead status." };
     }
+
+    await broadcastLeadsChanged({ action: "updated" });
 
     revalidatePath("/admin/leads");
     revalidatePath("/admin/dashboard");
@@ -74,6 +96,8 @@ export async function deleteLeadAction(
         error: "Lead record could not be deleted or was not found.",
       };
     }
+
+    await broadcastLeadsChanged({ action: "deleted" });
 
     revalidatePath("/admin/leads");
     revalidatePath("/admin/dashboard");

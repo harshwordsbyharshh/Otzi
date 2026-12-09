@@ -2,8 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "./SignOutButton";
 import Link from "next/link";
+import { LiveNewLeadsCount } from "@/components/admin/LiveNewLeadsCount";
 
 export const metadata: Metadata = {
   title: "ADMIN DASHBOARD — Studio Console | ÖTZI",
@@ -70,7 +70,6 @@ export default async function AdminDashboardPage() {
           >
             ← PUBLIC SITE
           </Link>
-          <SignOutButton />
         </div>
       </div>
 
@@ -117,9 +116,7 @@ export default async function AdminDashboardPage() {
             <span className="font-label-mono text-[10px] text-paper-dim uppercase tracking-wider block mb-1 group-hover:text-primary transition-colors">
               NEW LEADS
             </span>
-            <span className="font-display-lg text-display-lg text-primary-text font-bold block leading-none">
-              {newLeads}
-            </span>
+            <LiveNewLeadsCount fallback={newLeads} />
           </Link>
 
           <div className="border border-[#262626] p-4 bg-black">

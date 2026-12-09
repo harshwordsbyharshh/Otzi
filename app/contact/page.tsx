@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/contact/ContactForm";
+import { ConversationalEnquiryForm } from "@/components/contact/ConversationalEnquiryForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { DEFAULT_OG_IMAGE_PATH, getSiteUrl } from "@/lib/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/structuredData";
@@ -118,7 +118,7 @@ export default function ContactPage() {
 
             {/* Right Column: Accessible Inquiry Form */}
             <div className="lg:col-span-7">
-              <ContactForm />
+              <ConversationalEnquiryForm variant="page" sourcePath="/contact" />
             </div>
           </div>
         </div>

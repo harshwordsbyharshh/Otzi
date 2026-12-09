@@ -113,7 +113,7 @@ export const contactRateLimiter = new BoundedRateLimiter({
  */
 export function createHmacBucketKey(
   secret: string,
-  namespace: "email" | "ip",
+  namespace: "email" | "phone" | "ip",
   rawValue: string
 ): string {
   const digest = createHmac("sha256", secret)

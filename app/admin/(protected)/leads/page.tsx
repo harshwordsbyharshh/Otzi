@@ -10,8 +10,13 @@ export const metadata: Metadata = {
   description: "ÖTZI Studio client enquiries and commission leads management.",
 };
 
-export default async function AdminLeadsPage() {
+interface AdminLeadsPageProps {
+  searchParams?: Promise<{ lead?: string }>;
+}
+
+export default async function AdminLeadsPage({ searchParams }: AdminLeadsPageProps) {
   const { supabase, role } = await verifyAdminAuth();
+  const resolvedParams = searchParams ? await searchParams : {};
 
   const { data: leads, error } = await supabase
     .from("leads")
@@ -25,7 +30,7 @@ export default async function AdminLeadsPage() {
       {/* Top Breadcrumb & Header Bar */}
       <div className="border-b border-[#262626] pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="flex items-center gap-3 font-label-mono text-xs uppercase tracking-widest text-primary font-bold mb-3">
+          <div className="flex items-center gap-3 font-label-mono text-xs uppercase tracking-widest text-primary-text font-bold mb-3">
             <span className="w-2 h-2 bg-primary inline-block" aria-hidden="true" />
             <span>ÖTZI ADMIN CONSOLE</span>
             <span className="text-[#555]">/</span>
@@ -38,15 +43,9 @@ export default async function AdminLeadsPage() {
 
         <div className="flex items-center gap-4">
           <Link
-            href="/admin/dashboard"
-            className="border border-[#262626] px-4 py-2.5 font-label-mono text-xs text-paper-dim hover:text-white hover:border-white transition-colors uppercase tracking-wider"
-          >
-            ← CONSOLE DASHBOARD
-          </Link>
-          <Link
             href="/contact"
             target="_blank"
-            className="border border-[#262626] px-4 py-2.5 font-label-mono text-xs text-paper-dim hover:text-white hover:border-white transition-colors uppercase tracking-wider"
+            className="border border-[#262626] px-4 py-2.5 font-label-mono text-xs text-paper-dim hover:text-white hover:border-white transition-colors uppercase tracking-wider min-h-[44px] inline-flex items-center"
           >
             PUBLIC /CONTACT ↗
           </Link>
@@ -54,7 +53,11 @@ export default async function AdminLeadsPage() {
       </div>
 
       {/* Main Interactive Leads Manager */}
-      <LeadsListClient initialLeads={safeLeads} canDelete={role === "admin"} />
+      <LeadsListClient
+        initialLeads={safeLeads}
+        canDelete={role === "admin"}
+        initialSelectedId={resolvedParams?.lead}
+      />
     </div>
   );
 }
