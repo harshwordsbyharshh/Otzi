@@ -788,7 +788,17 @@ export function ConversationalEnquiryForm({
           </div>
 
           {/* Privacy Notice & Explicit Acknowledgement */}
-          <div className="border border-[#262626] bg-black p-4 space-y-2">
+          <div className="border border-[#262626] bg-black p-4 space-y-3">
+            <p className="font-body-sm text-xs text-paper-dim leading-relaxed m-0">
+              ÖTZI collects your contact information and project requirements to review and respond to your enquiry. For questions about your personal information or to request its deletion, contact{" "}
+              <a
+                href="mailto:otzimagency@gmail.com"
+                className="text-white underline hover:text-primary-text"
+              >
+                otzimagency@gmail.com
+              </a>
+              .
+            </p>
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 id="enquiry-privacy"

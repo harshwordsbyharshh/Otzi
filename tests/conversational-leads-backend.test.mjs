@@ -343,3 +343,207 @@ test("adminLeads enforces authorization, computes newCount, and broadcasts updat
   assert.equal(delDenied.success, false);
   assert.match(delDenied.error || "", /UNAUTHORIZED/);
 });
+
+test("processLeadSubmission rejects missing privacy acknowledgement without DB insert or broadcast", async () => {
+  let insertCalled = false;
+  let broadcastCalled = false;
+
+  for (const privacyValue of [false, undefined]) {
+    const res = await processLeadSubmission(
+      {
+        full_name: "Privacy Test",
+        phone: "9876543214",
+        disciplines: ["Paid Advertising"],
+        industry: "Real Estate",
+        timeline: "Within 30 days",
+        source_path: "/contact",
+        submission_id: randomUUID(),
+        ...(privacyValue === undefined ? {} : { privacy_acknowledged: privacyValue }),
+      },
+      {
+        getHeaders: async () => new Headers({ "x-vercel-forwarded-for": "203.0.113.20" }),
+        rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
+        broadcastLeads: async () => {
+          broadcastCalled = true;
+          return { sent: true };
+        },
+        getClient: () => ({
+          from: () => ({
+            insert: async () => {
+              insertCalled = true;
+              return { error: null };
+            },
+          }),
+        }),
+      }
+    );
+    assert.equal(res.success, false);
+    assert.match(res.error || "", /privacy|acknowledge/i);
+  }
+  assert.equal(insertCalled, false);
+  assert.equal(broadcastCalled, false);
+});
+
+test("processLeadSubmission enforces independent IP, phone, and email rate limits", async () => {
+  // 1) Same phone across 6 distinct IPs -> blocked on 6th
+  const phoneLimiter = new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 });
+  for (let i = 1; i <= 6; i++) {
+    const res = await processLeadSubmission(
+      {
+        full_name: "Phone Limiter",
+        phone: "9876543299",
+        disciplines: ["Not sure yet"],
+        industry: "Other",
+        timeline: "Just exploring",
+        source_path: "/contact",
+        submission_id: randomUUID(),
+        privacy_acknowledged: true,
+      },
+      {
+        getHeaders: async () => new Headers({ "x-vercel-forwarded-for": `203.0.113.${30 + i}` }),
+        rateLimiter: phoneLimiter,
+        broadcastLeads: async () => ({ sent: true }),
+        getClient: () => ({ from: () => ({ insert: async () => ({ error: null }) }) }),
+      }
+    );
+    if (i <= 5) {
+      assert.equal(res.success, true, `phone attempt ${i} should succeed`);
+    } else {
+      assert.equal(res.success, false, "6th attempt on same phone from different IP should fail");
+      assert.match(res.error || "", /too many/i);
+    }
+  }
+
+  // 2) Same IP across 6 distinct phones -> blocked on 6th
+  const ipLimiter = new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 });
+  for (let i = 1; i <= 6; i++) {
+    const res = await processLeadSubmission(
+      {
+        full_name: "IP Limiter",
+        phone: `987654330${i}`,
+        disciplines: ["Not sure yet"],
+        industry: "Other",
+        timeline: "Just exploring",
+        source_path: "/contact",
+        submission_id: randomUUID(),
+        privacy_acknowledged: true,
+      },
+      {
+        getHeaders: async () => new Headers({ "x-vercel-forwarded-for": "203.0.113.50" }),
+        rateLimiter: ipLimiter,
+        broadcastLeads: async () => ({ sent: true }),
+        getClient: () => ({ from: () => ({ insert: async () => ({ error: null }) }) }),
+      }
+    );
+    if (i <= 5) {
+      assert.equal(res.success, true, `IP attempt ${i} should succeed`);
+    } else {
+      assert.equal(res.success, false, "6th attempt from same IP with different phones should fail");
+      assert.match(res.error || "", /too many/i);
+    }
+  }
+
+  // 3) Same email across 6 distinct IPs & distinct phones -> blocked on 6th
+  const emailLimiter = new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 });
+  for (let i = 1; i <= 6; i++) {
+    const res = await processLeadSubmission(
+      {
+        full_name: "Email Limiter",
+        phone: `987654340${i}`,
+        email: "shared-rate@example.com",
+        disciplines: ["Not sure yet"],
+        industry: "Other",
+        timeline: "Just exploring",
+        source_path: "/contact",
+        submission_id: randomUUID(),
+        privacy_acknowledged: true,
+      },
+      {
+        getHeaders: async () => new Headers({ "x-vercel-forwarded-for": `203.0.113.${60 + i}` }),
+        rateLimiter: emailLimiter,
+        broadcastLeads: async () => ({ sent: true }),
+        getClient: () => ({ from: () => ({ insert: async () => ({ error: null }) }) }),
+      }
+    );
+    if (i <= 5) {
+      assert.equal(res.success, true, `email attempt ${i} should succeed`);
+    } else {
+      assert.equal(res.success, false, "6th attempt on same email from different IP/phone should fail");
+      assert.match(res.error || "", /too many/i);
+    }
+  }
+});
+
+test("processLeadSubmission handles lost-response committed retry without duplicate row or broadcast", async () => {
+  const sharedId = randomUUID();
+  const storedRows = [];
+  const broadcasts = [];
+
+  const mockClient = () => ({
+    from: () => ({
+      insert: async (row) => {
+        if (storedRows.some((r) => r.submission_id === row.submission_id)) {
+          return { error: { code: "23505", message: "duplicate key value violates unique constraint \"idx_leads_submission_id_unique\"" } };
+        }
+        storedRows.push({ ...row });
+        return { error: null };
+      },
+      select: () => ({
+        eq: (_col, val) => ({
+          maybeSingle: async () => ({
+            data: storedRows.find((r) => r.submission_id === val) ?? null,
+            error: null,
+          }),
+        }),
+      }),
+    }),
+  });
+
+  const payload = {
+    full_name: "Retry Customer",
+    phone: "+91 98765 43219",
+    organization: "Retry Studio",
+    email: "retry@example.com",
+    disciplines: ["Search Engine Optimization", "Paid Advertising"],
+    industry: "Jewellery",
+    timeline: "Within 1–3 months",
+    details: "Lost network response simulation",
+    source_path: "/services",
+    submission_id: sharedId,
+    privacy_acknowledged: true,
+  };
+
+  // First call commits to DB, simulate caller losing response
+  const firstRes = await processLeadSubmission(payload, {
+    getHeaders: async () => new Headers({ "x-vercel-forwarded-for": "203.0.113.80" }),
+    rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
+    broadcastLeads: async (opts) => {
+      broadcasts.push(opts);
+      return { sent: true };
+    },
+    getClient: mockClient,
+  });
+  assert.deepEqual(firstRes, { success: true });
+  assert.equal(storedRows.length, 1);
+  assert.equal(broadcasts.length, 1);
+
+  // Retry with reversed discipline order & same submission_id
+  const retryRes = await processLeadSubmission(
+    {
+      ...payload,
+      disciplines: ["Paid Advertising", "Search Engine Optimization"],
+    },
+    {
+      getHeaders: async () => new Headers({ "x-vercel-forwarded-for": "203.0.113.80" }),
+      rateLimiter: new BoundedRateLimiter({ windowMs: 60_000, maxRequests: 5 }),
+      broadcastLeads: async (opts) => {
+        broadcasts.push(opts);
+        return { sent: true };
+      },
+      getClient: mockClient,
+    }
+  );
+  assert.deepEqual(retryRes, { success: true });
+  assert.equal(storedRows.length, 1, "must not create duplicate DB row");
+  assert.equal(broadcasts.length, 1, "must not emit duplicate broadcast on retry");
+});

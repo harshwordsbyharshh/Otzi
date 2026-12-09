@@ -68,18 +68,24 @@ export function AdminRealtimeProvider({
     }, 8000);
   }, []);
 
-  const handleUnauthorized = useCallback(() => {
-    try {
-      const supabase = createClient();
-      if (channelRef.current) {
-        void supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
+  const handleUnauthorized = useCallback(
+    async (reason: "unauthorized" | "signed_out" = "unauthorized") => {
+      try {
+        const supabase = createClient();
+        if (channelRef.current) {
+          void supabase.removeChannel(channelRef.current);
+          channelRef.current = null;
+        }
+        if (reason === "unauthorized") {
+          await supabase.auth.signOut({ scope: "local" });
+        }
+      } catch {
+        // ignore cleanup error
       }
-    } catch {
-      // ignore cleanup error
-    }
-    router.replace("/admin/login");
-  }, [router]);
+      router.replace(reason === "signed_out" ? "/admin/login" : "/admin/login?error=unauthorized");
+    },
+    [router]
+  );
 
   const reconcileLeads = useCallback(
     async (opts?: { fromInsertSignal?: boolean }) => {
@@ -199,7 +205,7 @@ export function AdminRealtimeProvider({
 
     const { data: authSub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
-        void handleUnauthorized();
+        void handleUnauthorized("signed_out");
       }
     });
 
