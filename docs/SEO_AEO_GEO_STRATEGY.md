@@ -74,7 +74,7 @@ This document separates **implemented technical foundations** (live in Step 6) f
 ## 3. Search Monitoring & `otzimarketing.in` Domain Migration Checklist
 
 ### Search Console & Webmaster Setup (Manual Owner Steps)
-1. **Google Search Console:** Verify `https://otzi-vvtt.vercel.app/` (HTML tag or DNS TXT upon custom domain migration), submit `/sitemap.xml`, inspect URLs (`/`, `/work`, `/services`, `/about`, `/contact`), monitor Index Coverage and Core Web Vitals.
+1. **Google Search Console:** Verify `https://otzimarketing.in/` (DNS TXT record), submit `https://otzimarketing.in/sitemap.xml`, inspect URLs (`/`, `/work`, `/services`, `/about`, `/contact`), monitor Index Coverage and Core Web Vitals.
 2. **Bing Webmaster Tools:** Import from GSC or verify directly, submit `/sitemap.xml`.
 3. **Analytics (Future Approval):** Configure privacy-respecting conversion tracking on `/contact` submission success without blocking main-thread rendering.
 

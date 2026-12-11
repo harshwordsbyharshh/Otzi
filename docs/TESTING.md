@@ -18,7 +18,7 @@ npm run build             # Next.js production build
 - `tests/security-hardening.test.mjs` — `verifyAdminAuth` roles, open-redirect blocks, input validators, `BoundedRateLimiter`, honeypot & rate-limited lead submission, binary magic bytes.
 - `tests/performance-queries.test.mjs` — Lightweight nav/sitemap queries, zero media signing in nav/sitemap, real `updated_at` timestamps, `React.cache()` wiring.
 - `tests/accessibility-and-bugfixes.test.mjs` — Scrubber keyboard math, CTA arrow deduplication, project description deduplication, admin numbering/landmarks.
-- `tests/seo-and-metadata.test.mjs` — Canonical fallback (`otzi-vvtt.vercel.app`), preview `noindex`/`VERCEL_URL` isolation, JSON-LD schema builders & XSS escaping.
+- `tests/seo-and-metadata.test.mjs` — Canonical fallback (`otzimarketing.in`), preview/staging `noindex` & `VERCEL_URL` isolation, JSON-LD schema builders & XSS escaping.
 - `tests/comprehensive-behavior.test.mjs` — Oversized lead payloads, DB error sanitization, dual IP+email rate limits, draft hiding, `Custom Web Development` integration.
 
 ---

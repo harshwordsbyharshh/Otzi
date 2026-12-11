@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const isHttpsDeployment =
   process.env.NODE_ENV === "production" && process.env.VERCEL === "1";
-const isVercelPreview = process.env.VERCEL_ENV === "preview";
+const isNonIndexable =
+  process.env.VERCEL_ENV === "preview" ||
+  process.env.ALLOW_STAGING_ENV === "1" ||
+  process.env.NEXT_PUBLIC_SITE_NOINDEX === "true" ||
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("tvfrwnwplifgwlysxkot"));
 
 const cspReportOnlyDirectives = [
   "default-src 'self'",
@@ -35,13 +39,13 @@ const baseSecurityHeaders = [
   },
   ...(isHttpsDeployment
     ? [
-        {
-          key: "Strict-Transport-Security",
-          value: "max-age=31536000; includeSubDomains",
-        },
-      ]
+      {
+        key: "Strict-Transport-Security",
+        value: "max-age=31536000; includeSubDomains",
+      },
+    ]
     : []),
-  ...(isVercelPreview
+  ...(isNonIndexable
     ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
     : []),
 ];

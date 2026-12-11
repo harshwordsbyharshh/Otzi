@@ -6,7 +6,7 @@
 |---|---|---|---|
 | **Local Development** | Feature work & unit tests | `.env.local` (gitignored, staging creds recommended) | Local only |
 | **Vercel Preview** | PR / branch smoke testing | Vercel `Preview` scope (isolated staging DB/Cloudinary) | Blocked (`X-Robots-Tag: noindex, nofollow`, `Disallow: /`) |
-| **Vercel Production** | Live site (`https://otzi-vvtt.vercel.app/`) | Vercel `Production` scope | Public routes indexed; `/admin/*` & `/auth/*` `noindex` |
+| **Vercel Production** | Live site (`https://otzimarketing.in/`) | Vercel `Production` scope | Public routes indexed; `/admin/*` & `/auth/*` `noindex` |
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 3. Custom Domain Migration Guide (`otzimarketing.in`)
 
-> **Status:** Planned; **not yet activated**. Do not update DNS or production `NEXT_PUBLIC_SITE_URL` until domain ownership and TLS are verified.
+> **Status:** Domain, DNS, SSL, and Supabase Auth URL migration verified; awaiting final code deployment and `NEXT_PUBLIC_SITE_URL=https://otzimarketing.in` activation.
 
 1. **Add Domain in Vercel:** Open Vercel Project → **Settings → Domains** → add `otzimarketing.in` and `www.otzimarketing.in`.
 2. **Configure DNS Records:** Apply the exact `A` record (`76.76.21.21` or Vercel's project-specific apex IP shown in Dashboard) and `CNAME` record (`www` → Vercel's project-specific CNAME value) at your DNS registrar.

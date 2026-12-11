@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl, isPreviewDeployment } from "@/lib/site";
+import { getSiteUrl, isNonIndexableEnvironment } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = getSiteUrl();
 
-  if (isPreviewDeployment()) {
+  if (isNonIndexableEnvironment()) {
     return {
       rules: [
         {

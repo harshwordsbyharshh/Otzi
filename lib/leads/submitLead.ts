@@ -294,6 +294,7 @@ export async function processLeadSubmission(
       const verifyTurnstileFn = deps.verifyTurnstile ?? verifyTurnstileToken;
       const hostHeader = reqHeaders.get("host")?.split(":")[0]?.trim();
       const expectedHostnames = [
+        "otzimarketing.in",
         "otzi-vvtt.vercel.app",
         "localhost",
         "127.0.0.1",

@@ -1,6 +1,6 @@
 # ÖTZI — Creative Marketing & AI Automation Agency Platform
 
-Production Next.js App Router web application and Admin CMS for **ÖTZI** (`https://otzi-vvtt.vercel.app/`), featuring a brutalist editorial portfolio, contact intake pipeline, and private dual-provider media management (Cloudinary + Supabase Storage).
+Production Next.js App Router web application and Admin CMS for **ÖTZI** (`https://otzimarketing.in/`), featuring a brutalist editorial portfolio, contact intake pipeline, and private dual-provider media management (Cloudinary + Supabase Storage).
 
 ---
 

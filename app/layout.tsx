@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGE_PATH,
   getSiteUrl,
-  isPreviewDeployment,
+  isNonIndexableEnvironment,
 } from "@/lib/site";
 import {
   buildOrganizationSchema,
@@ -28,7 +28,7 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 const siteUrl = getSiteUrl();
-const isPreview = isPreviewDeployment();
+const isPreview = isNonIndexableEnvironment();
 
 const rootGraphSchema = {
   "@context": "https://schema.org",
@@ -87,20 +87,20 @@ export const metadata: Metadata = {
 
   robots: isPreview
     ? {
-        index: false,
-        follow: false,
-      }
+      index: false,
+      follow: false,
+    }
     : {
+      index: true,
+      follow: true,
+      googleBot: {
         index: true,
         follow: true,
-        googleBot: {
-          index: true,
-          follow: true,
-          "max-video-preview": -1,
-          "max-image-preview": "large",
-          "max-snippet": -1,
-        },
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
+    },
 
   icons: {
     icon: "/favicon.ico",
